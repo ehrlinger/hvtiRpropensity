@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hvtiRpropensity</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,13 @@
       <small>Source: <a href="https://github.com/ehrlinger/hvtiRpropensity/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.6" id="hvtirpropensity-026">hvtiRpropensity 0.2.6<a class="anchor" aria-label="anchor" href="#hvtirpropensity-026"></a></h2>
+<ul><li>
+<code><a href="../reference/fit_logistic.html">fit_logistic()</a></code>’s proportional-odds score test now uses the observed information, as SAS <code>PROC LOGISTIC</code> does. 0.2.5 used the expected information, which gives a different statistic: 0.00570 against SAS’s 0.00512 on the package’s test data. A study that reported the test from 0.2.5 should re-run it.</li>
+<li>The pooled D1 test’s denominator degrees of freedom are now right when there are few imputations or few coefficients (<code>k(m - 1)</code> of 4 or less, for <code>k</code> coefficients and <code>m</code> imputations). 0.2.5 squared <code>(1 + r)</code> where Li, Raghunathan and Rubin (1991) square <code>(1 + 1/r)</code>, and its p-values there were too large; with three imputations and two slopes it reported 0.43 where SAS <code>PROC MIANALYZE</code> reports 0.32. The F statistic was right.</li>
+<li>Both were found by a new SAS oracle for the fit tables, now in the tests, which compares the tables <code><a href="../reference/fit_logistic.html">fit_logistic()</a></code> added in 0.2.5 with <code>PROC LOGISTIC</code> and <code>PROC MIANALYZE</code>. The <code>%deciles</code> table is the one it does not cover: it comes from the group’s macro, and is still checked only against R computations of the macro’s formulas.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.5" id="hvtirpropensity-025">hvtiRpropensity 0.2.5<a class="anchor" aria-label="anchor" href="#hvtirpropensity-025"></a></h2>
 <ul><li>
