@@ -58,7 +58,10 @@ run;
 ods exclude all;
 
 /* BINWIDTH=0 counts concordant pairs exactly, as R does; the default bins
- * probabilities 0.002 wide first. GCONV=1e-12 as in generate-fixtures.sas. */
+ * probabilities 0.002 wide first. SAS refuses 0 for a polytomous response, so
+ * the ordinal model uses 1e-6, which on 90 rows splits every pair a 0 would.
+ * GCONV=1e-12 as in generate-fixtures.sas. Type 3 tables are requested as
+ * ModelANOVA, their name since SAS/STAT 14.1. */
 
 /* Binary, continuous predictors: fit statistics, global tests, association,
  * Hosmer-Lemeshow and odds ratios. */
@@ -70,7 +73,7 @@ proc logistic data=one order=internal;
 run;
 
 /* Binary with a CLASS effect: Type 3 on one and on two degrees of freedom. */
-ods output Type3=binary_type3 GlobalTests=binary_band_global;
+ods output ModelANOVA=binary_type3 GlobalTests=binary_band_global;
 proc logistic data=one order=internal;
   class band(ref='low') / param=ref;
   model binary(event='1') = x1_imp band / gconv=1e-12;
@@ -81,19 +84,21 @@ run;
 ods output FitStatistics=ordinal_fit GlobalTests=ordinal_global
            Association=ordinal_association CumulativeModelTest=ordinal_po;
 proc logistic data=one order=internal;
-  model ordinal_order = x1_imp x2 / binwidth=0 gconv=1e-12;
+  model ordinal_order = x1_imp x2 / binwidth=1e-6 gconv=1e-12;
 run;
 
 /* Nominal generalized logit with the CLASS effect: fit statistics, global
  * tests and Type 3 across both non-reference levels. */
-ods output FitStatistics=nominal_fit GlobalTests=nominal_global Type3=nominal_type3;
+ods output FitStatistics=nominal_fit GlobalTests=nominal_global ModelANOVA=nominal_type3;
 proc logistic data=one order=internal;
   class band(ref='low') / param=ref;
   model nominal(ref='a') = x1_imp band / link=glogit gconv=1e-12;
 run;
 
 /* Multiply imputed binary: each imputation's fit tables, then the pooled
- * multivariate Wald test (D1) of both slopes and of each slope alone. */
+ * multivariate Wald test (D1) of both slopes and of each slope alone. A TEST
+ * statement's MULT test is the TestMultStat table; MultStat is the PROC-level
+ * MULT option's. */
 ods output ParameterEstimates=mi_estimates CovB=mi_covariance
            FitStatistics=mi_fit GlobalTests=mi_global Association=mi_association
            LackFitChiSq=mi_hl;
@@ -112,7 +117,7 @@ data mi_covariance_mianalyze;
   rename imputation=_Imputation_;
 run;
 
-ods output MultStat=pooled_mult;
+ods output TestMultStat=pooled_mult;
 proc mianalyze parms=mi_estimates_mianalyze
     covb(effectvar=stacking)=mi_covariance_mianalyze;
   modeleffects Intercept x1_imp x2;

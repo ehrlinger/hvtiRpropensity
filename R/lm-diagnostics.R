@@ -87,7 +87,7 @@
   } else if (t > 4) {
     4 + (t - 4) * (1 + (1 - 2 / t) / r)^2
   } else {
-    t * (1 + 1 / k) * (1 + r)^2 / 2
+    t * (1 + 1 / k) * (1 + 1 / r)^2 / 2
   }
   c(statistic = statistic, df = k, df_den = df_den,
     p.value = stats::pf(statistic, k, df_den, lower.tail = FALSE))
@@ -299,7 +299,8 @@
 #'
 #' The test PROC LOGISTIC prints for a cumulative-logit model: the score
 #' statistic, at the proportional-odds estimates, for the model that gives each
-#' cumulative logit its own slopes, using that model's expected information.
+#' cumulative logit its own slopes, using that model's observed information
+#' (the negative Hessian of its log-likelihood), as `PROC LOGISTIC` does.
 #'
 #' @param model A fitted [MASS::polr()] logit model.
 #' @return A named numeric vector: `statistic`, `df` and `p.value`.
@@ -316,22 +317,30 @@
   cumulative <- cbind(0, stats::plogis(eta), 1)
   probability <- cumulative[, -1L, drop = FALSE] - cumulative[, -(n_cuts + 2L), drop = FALSE]
   density <- stats::dlogis(eta)
+  # The logistic density's derivative, for the observed information.
+  slope <- density * (1 - 2 * stats::plogis(eta))
   z <- cbind(1, design)
   q <- ncol(z)
   score <- numeric(n_cuts * q)
   information <- matrix(0, n_cuts * q, n_cuts * q)
+  # Cut k bounds category k from above and category k + 1 from below. The
+  # information is the OBSERVED one, the negative Hessian, as PROC LOGISTIC
+  # uses: the expected information gives a different statistic.
   for (k in seq_len(n_cuts)) {
     ik <- (k - 1L) * q + seq_len(q)
-    weight <- ((y == k) / probability[, k] - (y == k + 1L) / probability[, k + 1L]) * density[, k]
+    upper <- y == k
+    lower <- y == k + 1L
+    p_upper <- probability[, k]
+    p_lower <- probability[, k + 1L]
+    weight <- (upper / p_upper - lower / p_lower) * density[, k]
     score[ik] <- colSums(z * weight)
-    for (l in k:min(k + 1L, n_cuts)) {
-      il <- (l - 1L) * q + seq_len(q)
-      coupling <- if (l == k) {
-        1 / probability[, k] + 1 / probability[, k + 1L]
-      } else {
-        -1 / probability[, l]
-      }
-      block <- crossprod(z * (density[, k] * density[, l] * coupling), z)
+    curvature <- upper * (density[, k]^2 / p_upper^2 - slope[, k] / p_upper) +
+      lower * (density[, k]^2 / p_lower^2 + slope[, k] / p_lower)
+    information[ik, ik] <- crossprod(z * curvature, z)
+    if (k < n_cuts) {
+      il <- ik + q
+      # Only category k + 1 depends on both cut k and cut k + 1.
+      block <- crossprod(z * (-lower * density[, k] * density[, k + 1L] / p_lower^2), z)
       information[ik, il] <- block
       information[il, ik] <- t(block)
     }

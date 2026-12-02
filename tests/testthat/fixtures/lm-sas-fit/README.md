@@ -28,22 +28,29 @@ name in the program is wrong for this SAS release.
 
 ## Status
 
-The program had not been run as of 2026-12-02. The R tests that compare the
-fit tables with its CSVs are written once the run comes back, against the
-column names SAS actually returns, as the model oracle's were. Until then,
-`test_lm_diagnostics.R` checks each table against an independent R
-computation:
+The controlled run on 2026-12-02 (SAS 9.04.01M8P02222023, Linux) is complete
+and clean; `sas-run-summary.txt` records it. Its 21 CSVs are committed here and
+`test_lm_fit_sas_oracle.R` compares every fit table with them. The raw log
+stays outside Git, because its SAS header carries institutional licensing
+metadata; the summary holds its SHA-256.
 
-- `glm()`'s deviance and AIC;
-- a brute-force count of concordant pairs;
-- the `PROC RANK` grouping formula;
-- a numerical gradient of the unconstrained cumulative-logit likelihood;
-- `mice::D1()`'s F statistics.
+The run found two defects in 0.2.5, both fixed since:
+
+- the proportional-odds score test used the expected information, where
+  `PROC LOGISTIC` uses the observed information (0.00570 against SAS's
+  0.00512 here);
+- the pooled D1 test's denominator degrees of freedom squared `(1 + r)` where
+  Li, Raghunathan and Rubin square `(1 + 1/r)`, for `k(m - 1) <= 4`.
+
+`test_lm_diagnostics.R` still checks each table against an independent R
+computation as well.
 
 Two settings matter when comparing:
 
 - **`BINWIDTH=0`.** The program sets it so that SAS counts concordant pairs
-  exactly, as R does. The default of 0.002 bins the probabilities first.
+  exactly, as R does. The default of 0.002 bins the probabilities first. SAS
+  refuses 0 for a polytomous response, so the ordinal model uses `1e-6`, which
+  on 90 rows separates every pair that an exact count would.
 - **D1 degrees of freedom.** `PROC MIANALYZE` runs without `EDF=`, so its
   `MULT` test uses Li, Raghunathan and Rubin's (1991) denominator degrees of
   freedom, which is what `fit_logistic()` reports.
