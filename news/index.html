@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hvtiRpropensity</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,31 @@
       <small>Source: <a href="https://github.com/ehrlinger/hvtiRpropensity/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.5" id="hvtirpropensity-025">hvtiRpropensity 0.2.5<a class="anchor" aria-label="anchor" href="#hvtirpropensity-025"></a></h2>
+<ul><li>
+<p><code><a href="../reference/fit_logistic.html">fit_logistic()</a></code> now returns the fit tables that SAS <code>PROC LOGISTIC</code> prints, so an analyst can judge a fit without its listing. A new “Fit tables” section on its help page describes each one.</p>
+<ul><li>
+<code>$tables$fit_statistics</code>: AIC, SC and −2 log L, for the intercept-only model and the full model. The intercept-only model keeps any offset. It is <code>NA</code> for an ordinal or nominal model with an offset, and for a nominal model without an intercept.</li>
+<li>
+<code>$tables$global_tests</code>: the likelihood-ratio and Wald tests of all the slopes.</li>
+<li>
+<code>$tables$type3</code>: one Wald test per effect.</li>
+<li>
+<code>$tables$association</code>: the c-statistic, Somers’ D, gamma and tau-a, for binary and ordinal models.</li>
+<li>
+<code>$tables$hosmer_lemeshow</code> and its partition, on <code>PROC LOGISTIC</code>’s <code>LACKFIT</code> grouping, for binary models.</li>
+<li>
+<code>$tables$deciles</code>: the group’s <code>%deciles</code> table, for binary models.</li>
+<li>
+<code>$tables$proportional_odds</code>: the score test of the proportional-odds assumption, for ordinal models with three or more levels.</li>
+</ul><p>With multiple imputation, every table is reported for each imputation. The global and Type 3 tests also add a pooled D1 test (Li, Raghunathan and Rubin 1991), the test <code>PROC MIANALYZE</code> reports with <code>MULT</code>.</p>
+</li>
+<li><p><code><a href="../reference/ps_logistic.html">ps_logistic()</a></code>, <code><a href="../reference/ps_nominal.html">ps_nominal()</a></code> and <code><a href="../reference/ps_ordinal.html">ps_ordinal()</a></code> return the same fit tables, since they keep every table of the <code><a href="../reference/fit_logistic.html">fit_logistic()</a></code> model they fit.</p></li>
+<li><p><code>$tables$estimates</code> from <code><a href="../reference/fit_logistic.html">fit_logistic()</a></code> gains <code>odds_ratio_low</code> and <code>odds_ratio_high</code>, the Wald limits of the odds ratio.</p></li>
+<li><p><code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom()</a></code> fits inside <code><a href="../reference/fit_logistic.html">fit_logistic()</a></code> now keep their model frame, as the <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> and <code>polr()</code> fits always have.</p></li>
+<li><p>The package help page now calls <code>$tables$smd</code> the single <em>balance</em> table of a <code><a href="../reference/ps_logistic.html">ps_logistic()</a></code> or <code><a href="../reference/ps_forest.html">ps_forest()</a></code> object, since those objects also carry the fit tables, and the README names the fit tables <code><a href="../reference/fit_logistic.html">fit_logistic()</a></code> adds.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.4" id="hvtirpropensity-024">hvtiRpropensity 0.2.4<a class="anchor" aria-label="anchor" href="#hvtirpropensity-024"></a></h2>
 <p>0.2.4 is a housekeeping release. No function, argument or result changes, so a study on 0.2.3 needs no re-run.</p>
