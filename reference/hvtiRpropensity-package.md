@@ -136,8 +136,9 @@ and plots the difference in percent. A
 [`ps_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_logistic.md)
 or
 [`ps_forest()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_forest.md)
-object carries one table, `$tables$smd`, with no before-and-after pair,
-and `hv_balance()` stops on it; match or weight first.
+object carries one balance table, `$tables$smd`, with no
+before-and-after pair, and `hv_balance()` stops on it; match or weight
+first.
 
 The SAS programs this package ports ship with it, in
 `system.file("sas-templates", package = "hvtiRpropensity")`.

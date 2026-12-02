@@ -129,6 +129,13 @@ binary_model <- fit_logistic(
 )
 ```
 
+Its `$tables` also hold the fit tables SAS `PROC LOGISTIC` prints: fit
+statistics, the global and Type 3 tests and, for a binary model, the
+c-statistic, the Hosmer-Lemeshow test and the group’s `%deciles` table.
+The “Fit tables” section of
+[`?fit_logistic`](https://ehrlinger.github.io/hvtiRpropensity/reference/fit_logistic.md)
+describes each one.
+
 Every model-producing result has four slots:
 
 - `$data`: patient-level data with predictions or scores;
