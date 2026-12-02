@@ -69,13 +69,15 @@ probabilities.}
 \code{package_versions} (R, this package and the model engine).}
 \item{\verb{$tables}}{Named list: \code{estimates} (one row per term: \code{term},
 \code{estimate}, \code{std.error}, \code{statistic}, \code{df}, \code{p.value}, \code{conf.low},
-\code{conf.high}, \code{odds_ratio} (\code{NA} for an ordinal threshold), and
+\code{conf.high}, \code{odds_ratio}, \code{odds_ratio_low} and \code{odds_ratio_high} (the
+Wald limits exponentiated; all three \code{NA} for an ordinal threshold), and
 \code{pooled}, \code{TRUE} when Rubin's rules
 combined imputations; a pooled \code{df} is Barnard and Rubin's, see
 "Pooled degrees of freedom"), \code{covariance} (the coefficient covariance matrix,
 pooled when imputed), \code{by_imputation} (\code{imputation}, \code{term},
 \code{estimate}, \code{std.error}) and \code{fit_status} (one row per imputation:
-\code{imputation}, \code{converged}, \code{n_input}, \code{n_analyzed}, \code{n_excluded}).}
+\code{imputation}, \code{converged}, \code{n_input}, \code{n_analyzed}, \code{n_excluded}), then
+the fit tables described in "Fit tables".}
 \item{\verb{$models}}{The fitted models, one per imputation, named by
 imputation index (\code{"1"} for a single dataset). For binary bundles,
 \code{\link[=validate_logistic]{validate_logistic()}} scores new data with them; it rejects ordinal and
@@ -113,6 +115,62 @@ propensity score they favour the "within" approach instead; see
 \verb{$data} is built from the lowest-numbered imputation: its rows, ordered as
 they appear there, its covariate values, and no \code{imputation_col}.
 }
+\section{Fit tables}{
+
+\verb{$tables} carries the tables SAS \verb{PROC LOGISTIC} prints for a fit, and the
+decile table of the group's \verb{\%deciles} macro, so an analyst can judge the
+fit without the listing. Each has one row (or block of rows) per imputation,
+labelled in an \code{imputation} column; tests that combine the imputations add
+rows labelled \code{"pooled"}.
+\itemize{
+\item \code{fit_statistics}: \code{criterion} (\code{AIC}, \code{SC}, \verb{-2 Log L}),
+\code{intercept_only} and \code{intercept_and_covariates}, PROC LOGISTIC's Model Fit
+Statistics. SC is the Schwarz criterion,
+\eqn{-2 \log L + k \log n}{-2 log L + k log(n)}.
+\item \code{global_tests}: the likelihood-ratio and Wald tests that every
+coefficient other than the intercepts is zero (\code{test}, \code{statistic}, \code{df},
+\code{df_den}, \code{p.value}). PROC LOGISTIC's score test is not computed.
+\item \code{type3}: one Wald test per effect, all of an effect's coefficients at
+once, across every response level of a nominal model (\code{effect}, then the
+columns of \code{global_tests}).
+\item \code{association} (binary and ordinal): \code{pairs}, \code{percent_concordant},
+\code{percent_discordant}, \code{percent_tied}, \code{somers_d}, \code{gamma}, \code{tau_a} and
+\code{c}, the c-statistic. An ordinal model is scored by its predicted mean
+response level. Pairs are counted exactly, as SAS counts them with
+\code{BINWIDTH=0}; by default SAS first rounds probabilities into bins 0.002
+wide, which moves its \code{c} in about the third decimal.
+\item \code{hosmer_lemeshow} and \code{hosmer_lemeshow_partition} (binary): the
+Hosmer-Lemeshow test on PROC LOGISTIC's \code{LACKFIT} partition, about ten
+groups of equal size that never split patients with equal probabilities,
+and the partition itself (\code{group}, \code{n}, observed and expected events and
+non-events). With fewer than three groups there is no test and its
+columns are \code{NA}.
+\item \code{deciles} (binary): the \verb{\%deciles} table over the averaged predicted
+probabilities in \verb{$data}. Patients are ranked into ten groups as
+\verb{PROC RANK GROUPS=10 TIES=MEAN} ranks them; for each, \code{cases}, \code{expected}
+and \code{observed} events, \code{mean_probability}, \code{mean_event}, \code{abs_diff}
+(expected less observed), \code{pct_diff}, the macro's \verb{\%CHISQGF} \code{p.value},
+and \code{min_probability} and \code{max_probability}. The first row, \code{decile}
+\code{NA}, is the whole cohort.
+\item \code{proportional_odds} (ordinal, three or more levels): the score test of the
+proportional-odds assumption, with \eqn{p(J - 2)}{p (J - 2)} degrees of
+freedom for \eqn{p} slopes and \eqn{J} levels.
+}
+
+A test on one imputation is a chi-square, with \code{df_den} \code{NA}. A pooled test
+is Li, Raghunathan and Rubin's (1991) D1: an F statistic on \code{df} and
+\code{df_den} degrees of freedom, built from the pooled coefficients and the
+within- and between-imputation covariance. It is the test SAS
+\verb{PROC MIANALYZE} reports for a \code{TEST} statement with the \code{MULT} option.
+Fit statistics, the likelihood-ratio test, association and Hosmer-Lemeshow
+have no pooled form here and are reported for each imputation.
+
+Li KH, Raghunathan TE, Rubin DB (1991). Large-sample significance levels
+from multiply imputed data using moment-based statistics and an F reference
+distribution. \emph{Journal of the American Statistical Association}, 86(416),
+1065--1073. \doi{10.1080/01621459.1991.10475152}
+}
+
 \section{Pooled degrees of freedom}{
 
 With \code{imputation_col} set, each pooled coefficient is tested against a t

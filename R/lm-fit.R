@@ -80,6 +80,59 @@
 #' `$data` is built from the lowest-numbered imputation: its rows, ordered as
 #' they appear there, its covariate values, and no `imputation_col`.
 #'
+#' @section Fit tables:
+#' `$tables` carries the tables SAS `PROC LOGISTIC` prints for a fit, and the
+#' decile table of the group's `%deciles` macro, so an analyst can judge the
+#' fit without the listing. Each has one row (or block of rows) per imputation,
+#' labelled in an `imputation` column; tests that combine the imputations add
+#' rows labelled `"pooled"`.
+#'
+#' - `fit_statistics`: `criterion` (`AIC`, `SC`, `-2 Log L`),
+#'   `intercept_only` and `intercept_and_covariates`, PROC LOGISTIC's Model Fit
+#'   Statistics. SC is the Schwarz criterion,
+#'   \eqn{-2 \log L + k \log n}{-2 log L + k log(n)}.
+#' - `global_tests`: the likelihood-ratio and Wald tests that every
+#'   coefficient other than the intercepts is zero (`test`, `statistic`, `df`,
+#'   `df_den`, `p.value`). PROC LOGISTIC's score test is not computed.
+#' - `type3`: one Wald test per effect, all of an effect's coefficients at
+#'   once, across every response level of a nominal model (`effect`, then the
+#'   columns of `global_tests`).
+#' - `association` (binary and ordinal): `pairs`, `percent_concordant`,
+#'   `percent_discordant`, `percent_tied`, `somers_d`, `gamma`, `tau_a` and
+#'   `c`, the c-statistic. An ordinal model is scored by its predicted mean
+#'   response level. Pairs are counted exactly, as SAS counts them with
+#'   `BINWIDTH=0`; by default SAS first rounds probabilities into bins 0.002
+#'   wide, which moves its `c` in about the third decimal.
+#' - `hosmer_lemeshow` and `hosmer_lemeshow_partition` (binary): the
+#'   Hosmer-Lemeshow test on PROC LOGISTIC's `LACKFIT` partition, about ten
+#'   groups of equal size that never split patients with equal probabilities,
+#'   and the partition itself (`group`, `n`, observed and expected events and
+#'   non-events). With fewer than three groups there is no test and its
+#'   columns are `NA`.
+#' - `deciles` (binary): the `%deciles` table over the averaged predicted
+#'   probabilities in `$data`. Patients are ranked into ten groups as
+#'   `PROC RANK GROUPS=10 TIES=MEAN` ranks them; for each, `cases`, `expected`
+#'   and `observed` events, `mean_probability`, `mean_event`, `abs_diff`
+#'   (expected less observed), `pct_diff`, the macro's `%CHISQGF` `p.value`,
+#'   and `min_probability` and `max_probability`. The first row, `decile`
+#'   `NA`, is the whole cohort.
+#' - `proportional_odds` (ordinal, three or more levels): the score test of the
+#'   proportional-odds assumption, with \eqn{p(J - 2)}{p (J - 2)} degrees of
+#'   freedom for \eqn{p} slopes and \eqn{J} levels.
+#'
+#' A test on one imputation is a chi-square, with `df_den` `NA`. A pooled test
+#' is Li, Raghunathan and Rubin's (1991) D1: an F statistic on `df` and
+#' `df_den` degrees of freedom, built from the pooled coefficients and the
+#' within- and between-imputation covariance. It is the test SAS
+#' `PROC MIANALYZE` reports for a `TEST` statement with the `MULT` option.
+#' Fit statistics, the likelihood-ratio test, association and Hosmer-Lemeshow
+#' have no pooled form here and are reported for each imputation.
+#'
+#' Li KH, Raghunathan TE, Rubin DB (1991). Large-sample significance levels
+#' from multiply imputed data using moment-based statistics and an F reference
+#' distribution. *Journal of the American Statistical Association*, 86(416),
+#' 1065--1073. \doi{10.1080/01621459.1991.10475152}
+#'
 #' @section Pooled degrees of freedom:
 #' With `imputation_col` set, each pooled coefficient is tested against a t
 #' distribution, and the `df` column of `$tables$estimates` gives its degrees
@@ -175,13 +228,15 @@
 #'     `package_versions` (R, this package and the model engine).}
 #'   \item{`$tables`}{Named list: `estimates` (one row per term: `term`,
 #'     `estimate`, `std.error`, `statistic`, `df`, `p.value`, `conf.low`,
-#'     `conf.high`, `odds_ratio` (`NA` for an ordinal threshold), and
+#'     `conf.high`, `odds_ratio`, `odds_ratio_low` and `odds_ratio_high` (the
+#'     Wald limits exponentiated; all three `NA` for an ordinal threshold), and
 #'     `pooled`, `TRUE` when Rubin's rules
 #'     combined imputations; a pooled `df` is Barnard and Rubin's, see
 #'     "Pooled degrees of freedom"), `covariance` (the coefficient covariance matrix,
 #'     pooled when imputed), `by_imputation` (`imputation`, `term`,
 #'     `estimate`, `std.error`) and `fit_status` (one row per imputation:
-#'     `imputation`, `converged`, `n_input`, `n_analyzed`, `n_excluded`).}
+#'     `imputation`, `converged`, `n_input`, `n_analyzed`, `n_excluded`), then
+#'     the fit tables described in "Fit tables".}
 #'   \item{`$models`}{The fitted models, one per imputation, named by
 #'     imputation index (`"1"` for a single dataset). For binary bundles,
 #'     [validate_logistic()] scores new data with them; it rejects ordinal and
@@ -352,7 +407,9 @@ fit_logistic <- function(formula, data,
         data = model_data,
         Hess = TRUE,
         trace = trace,
-        na.action = stats::na.exclude
+        na.action = stats::na.exclude,
+        # Keep the model frame, as glm() and polr() do, for the Type 3 effects.
+        model = TRUE
       )
     )
     if (identical(family, "ordinal") && two_level) {
@@ -386,6 +443,18 @@ fit_logistic <- function(formula, data,
   .check_aliased(fitted$models)
   .check_separation(fitted$models, outcome_col)
   inference <- .model_inference(fitted$models, family)
+  # Odds-ratio limits are the Wald limits on the log-odds scale, exponentiated:
+  # PROC LOGISTIC's default Odds Ratio Estimates, and the only form that pools.
+  estimates <- inference$estimates
+  at <- match("odds_ratio", names(estimates))
+  ratio <- !is.na(estimates$odds_ratio)
+  estimates <- cbind(
+    estimates[seq_len(at)],
+    odds_ratio_low = ifelse(ratio, exp(estimates$conf.low), NA_real_),
+    odds_ratio_high = ifelse(ratio, exp(estimates$conf.high), NA_real_),
+    estimates[-seq_len(at)]
+  )
+  inference$estimates <- estimates
   scored <- fitted$data
   if (identical(family, "binary")) {
     scored[[prediction_names]] <- unname(fitted$predictions)
@@ -440,6 +509,13 @@ fit_logistic <- function(formula, data,
     by_imputation = inference$by_imputation,
     fit_status = status
   )
+  tables <- c(tables, .logistic_diagnostics(
+    fitted$models, family,
+    probability = if (identical(family, "binary")) scored[[prediction_names]],
+    event = if (identical(family, "binary")) {
+      as.integer(as.character(scored[[outcome_col]]) == declared_event)
+    }
+  ))
   new_ps_data(scored, meta, tables, fitted$models, subclass = "lm_fit",
               provenance = .provenance(paste0("logistic-", family)))
 }
