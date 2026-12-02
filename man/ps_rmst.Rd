@@ -105,7 +105,10 @@ is accepted. The bootstrap resamples whole pairs: it draws \code{pair_id}
 values with replacement, as many as there are pairs, and takes both members
 of each drawn pair, so a pair drawn twice enters twice. This keeps the
 within-pair correlation that a row bootstrap ignores. A subset that splits
-a pair keeps the member it contains, which is then resampled alone.
+a pair keeps the member it contains, which is then resampled alone. A 1:k
+match (\code{ratio > 1} in \code{\link[=ps_match]{ps_match()}}) is analysed with its \code{match_wt}
+weights, so each set's controls together count as one patient; the
+bootstrap draws whole sets, and \code{n} counts every matched row.
 
 \strong{Weighted input.} For a \code{\link[=ps_weight]{ps_weight()}} object, the scheme that matches its
 estimand (\code{"ATE"} or \code{"ATT"}) uses the

@@ -39,7 +39,7 @@ cohort without refitting.
 
 \strong{Step 2: balance and use scores}:
 \itemize{
-\item \code{\link[=ps_match]{ps_match()}}: 1:1 nearest-neighbour matching on a pre-computed score,
+\item \code{\link[=ps_match]{ps_match()}}: 1:1 or 1:k nearest-neighbour matching on a pre-computed score,
 on the probability or the logit scale. \verb{scale = "logit", caliper_sd = 0.2}
 is the Austin (2011) caliper. Returns a \code{pair_id} column in \verb{$data} for
 use with \code{\link[=sa_rosenbaum]{sa_rosenbaum()}} and \code{\link[=ps_rmst]{ps_rmst()}}.

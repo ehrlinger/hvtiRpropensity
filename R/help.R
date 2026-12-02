@@ -35,7 +35,7 @@
 #'   cohort without refitting.
 #'
 #' **Step 2: balance and use scores**:
-#' - [ps_match()]: 1:1 nearest-neighbour matching on a pre-computed score,
+#' - [ps_match()]: 1:1 or 1:k nearest-neighbour matching on a pre-computed score,
 #'   on the probability or the logit scale. `scale = "logit", caliper_sd = 0.2`
 #'   is the Austin (2011) caliper. Returns a `pair_id` column in `$data` for
 #'   use with [sa_rosenbaum()] and [ps_rmst()].

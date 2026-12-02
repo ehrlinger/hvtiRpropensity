@@ -97,6 +97,9 @@
 #' chosen from the data makes the bounds slightly optimistic, so prefer an
 #' explicit `alternative` in a pre-specified analysis.
 #'
+#' The bounds are for pairs: a match with more than one control in a set, as
+#' `ps_match(ratio > 1)` builds, is refused.
+#'
 #' Column names and the treated level are read from a [ps_match()] object's
 #' metadata. A supplied `treatment_col`, `pair_id_col` or `treated_level`
 #' must agree with that metadata; a conflict aborts.
@@ -238,6 +241,14 @@ sa_rosenbaum <- function(data,
   matched_trt <- treatment$trt
   trt_rows <- matched[matched_trt == 1L, , drop = FALSE]
   ctl_rows <- matched[matched_trt == 0L, , drop = FALSE]
+  if (anyDuplicated(ctl_rows[[pair_id_col]])) {
+    stop(
+      sprintf(paste("sa_rosenbaum(): The bounds need one control per pair, and some `%s` sets hold more,",
+                    "as a `ps_match(ratio > 1)` match does. Bounds for matched sets are not implemented."),
+              pair_id_col),
+      call. = FALSE
+    )
+  }
 
   pair_ids <- sort(unique(trt_rows[[pair_id_col]]))
   trt_out  <- trt_rows[[outcome_col]][match(pair_ids, trt_rows[[pair_id_col]])]

@@ -99,6 +99,9 @@ warning, when the median nonzero difference is negative. A direction
 chosen from the data makes the bounds slightly optimistic, so prefer an
 explicit \code{alternative} in a pre-specified analysis.
 
+The bounds are for pairs: a match with more than one control in a set, as
+\code{ps_match(ratio > 1)} builds, is refused.
+
 Column names and the treated level are read from a \code{\link[=ps_match]{ps_match()}} object's
 metadata. A supplied \code{treatment_col}, \code{pair_id_col} or \code{treated_level}
 must agree with that metadata; a conflict aborts.

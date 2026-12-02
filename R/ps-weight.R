@@ -70,8 +70,8 @@
 #'   character column that varies is used, except identifier-like text columns
 #'   (every value different), `treatment_col`, `score_col`, `weight_col`,
 #'   `id_col` and the fixed columns this package appends (`prob_t`,
-#'   `logit_t`, `mt_wt`, `iptw`, `match`, `pair_id`, `quintile`, `decile`,
-#'   `bs`, `cluster`).
+#'   `logit_t`, `mt_wt`, `iptw`, `match`, `pair_id`, `match_wt`, `quintile`,
+#'   `decile`, `bs`, `cluster`).
 #' @param weight_col     Name of the output weight column appended to `$data`.
 #'   Default `"iptw"`.  If the column already exists it is overwritten.
 #'

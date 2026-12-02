@@ -16,10 +16,20 @@
 
 #' Propensity Score Nearest-Neighbour Matching
 #'
-#' Performs 1:1 nearest-neighbour matching without replacement on a
-#' pre-computed propensity score column.  Returns a `ps_match` object whose
-#' `$data` slot is the **full** original dataset with a `match` column set to
-#' `1` for matched pairs and `0` for unmatched patients.
+#' Performs greedy 1:1 or 1:k nearest-neighbour matching without replacement
+#' on a pre-computed propensity score column.  Returns a `ps_match` object
+#' whose `$data` slot is the **full** original dataset with a `match` column
+#' set to `1` for matched patients and `0` for unmatched patients.
+#'
+#' **1:k matching.** With `ratio = k`, controls are taken in rounds: every
+#' treated patient, in the random order set by `seed`, takes its nearest
+#' eligible control, then each takes a second in the same order, and so on to
+#' `k`, as the SAS greedy macros do. A treated patient that finds fewer than
+#' `k` controls inside the caliper keeps the ones it found (`$meta$n_short`
+#' counts them), so match sets can differ in size. The matched sample is then
+#' analysed with the weight `match_wt`: `1` for a treated patient and
+#' `1 / m` for each of the `m` controls in its set, so each set's controls
+#' together count as one patient. `smd_after` uses that weight.
 #'
 #' **Estimand.** Every treated patient looks for a control, so the matched
 #' sample targets the average treatment effect on the treated (ATT). A treated
@@ -27,14 +37,17 @@
 #' controls run out, is dropped, and the estimand shifts to the treated
 #' patients who could be matched, in practice those inside common support.
 #' `$meta$n_unmatched` counts them; when it is not zero, say which population
-#' the estimate describes.
+#' the estimate describes. With `ratio > 1`, a set short of `k` controls keeps
+#' its treated patient, so it does not move the estimand, provided the
+#' analysis uses `match_wt`.
 #'
 #' **Ties.** Treated patients are visited in a random order set by `seed`.
 #' When two or more remaining controls are equally close to a treated patient
 #' (within `1e-12` on the score scale), the one with the smallest `id_col`
 #' value is taken, so the choice does not depend on the row order of the
-#' controls. The random visiting order is drawn over the treated rows as they
-#' stand, so reordering the treated rows can change the pairs for one `seed`.
+#' controls. The same rule applies in every round of a 1:k match. The random
+#' visiting order is drawn once over the treated rows as they stand, so
+#' reordering the treated rows can change the pairs for one `seed`.
 #' Only controls within the caliper are candidates, so a tie is broken among
 #' eligible controls.
 #'
@@ -73,13 +86,15 @@
 #'   character column that varies is used, except identifier-like text columns
 #'   (every value different), `treatment_col`, `score_col`, `id_col`,
 #'   `match_col` and the fixed columns this package appends (`prob_t`,
-#'   `logit_t`, `mt_wt`, `iptw`, `pair_id`, `quintile`, `decile`, `bs`,
-#'   `cluster`).
+#'   `logit_t`, `mt_wt`, `iptw`, `pair_id`, `match_wt`, `quintile`, `decile`,
+#'   `bs`, `cluster`).
 #' @param match_col      Name of the output match-indicator column appended
 #'   to `$data`.  Default `"match"`.  If the column already exists it is
 #'   overwritten.
-#' @param ratio          Matching ratio (controls : treated).  Currently
-#'   only the number `1` (1:1) is supported.  Default `1`.
+#' @param ratio          The most controls matched to each treated patient:
+#'   one whole number, at least `1`.  Default `1` (1:1 pairs).  Above `1`,
+#'   controls are taken in rounds and `match_wt` is appended; see 1:k
+#'   matching above.
 #' @param seed           Seed for the random shuffling of treated-patient
 #'   order that reduces order-dependence. `NULL` (default) or one whole number. With a
 #'   seed, the random number stream is set to `abs(seed)` immediately before the draws,
@@ -112,22 +127,30 @@
 #' \describe{
 #'   \item{`$data`}{The full input data frame with `match_col` and `pair_id`
 #'     appended.  `match_col` is `1` for matched patients and `0` otherwise.
-#'     `pair_id` is an integer identifying which matched pair each patient
-#'     belongs to (`NA` for unmatched patients).  Filter to `match == 1` to
-#'     obtain the matched subset.}
+#'     `pair_id` is an integer identifying the match set each patient belongs
+#'     to: a treated patient and its one control, or its controls when
+#'     `ratio > 1` (`NA` for unmatched patients).  When `ratio > 1`,
+#'     `match_wt` is appended too: `1` for matched treated patients, `1 / m`
+#'     for a control in a set of `m` controls, `NA` for unmatched patients.
+#'     Filter to `match == 1` to obtain the matched subset.}
 #'   \item{`$meta`}{Named list: `treatment_col`, `treated_level` (the value of
 #'     `treatment_col` taken as treated), `score_col`, `id_col`, `match_col`,
 #'     `pair_id_col`, `scale`, `caliper` (the absolute caliper applied, on
 #'     `scale`), `caliper_sd`, `method`, `seed`, `n_total`, `n_excluded` (rows
-#'     with a missing treatment or score), `n_matched` (the number of matched
-#'     pairs, so the number of matched treated patients) and `n_unmatched`
+#'     with a missing treatment or score), `n_matched` (the number of match
+#'     sets, so the number of matched treated patients), `n_unmatched`
 #'     (treated patients left without a match; unmatched controls are not
-#'     counted).}
+#'     counted), `ratio`, `weight_col` (`"match_wt"`, or `NA` when
+#'     `ratio = 1`) and `n_short` (treated patients matched to fewer than
+#'     `ratio` controls; `0` when `ratio = 1`).}
 #'   \item{`$tables`}{Named list: `smd_before`, `smd_after` (`variable`,
-#'     `smd`), `group_counts_before`, `group_counts_after` (`group`,
-#'     `treated`, `n`). Group tables name each group by its value in
-#'     `treatment_col` (`0`/`1`, `FALSE`/`TRUE`, or the two values when
-#'     `treated_level` is given) and carry a logical `treated` column.}
+#'     `smd`; weighted by `match_wt` when `ratio > 1`), `group_counts_before`,
+#'     `group_counts_after` (`group`, `treated`, `n`, counting rows, so
+#'     controls can outnumber treated when `ratio > 1`), and, when
+#'     `ratio > 1`, `set_sizes` (`n_controls` from 1 to `ratio`, `n_sets`).
+#'     Group tables name each group by its value in `treatment_col` (`0`/`1`,
+#'     `FALSE`/`TRUE`, or the two values when `treated_level` is given) and
+#'     carry a logical `treated` column.}
 #' }
 #'
 #' @seealso [ps_weight()], [sample_ps_data()],
@@ -156,6 +179,13 @@
 #' obj_logit <- ps_match(dta, treatment_col = "tavr", score_col = "logit_t",
 #'                       scale = "logit", caliper_sd = 0.2)
 #' obj_logit$meta$caliper
+#'
+#' # 6. Up to two controls per treated patient, in rounds
+#' few <- dta[dta$tavr == 0L | dta$id %% 2L == 0L, ]
+#' obj_k <- ps_match(few, treatment_col = "tavr", ratio = 2, seed = 1)
+#' obj_k$tables$set_sizes
+#' sets <- obj_k$data[obj_k$data$match == 1L, c("id", "tavr", "pair_id", "match_wt")]
+#' head(sets[order(sets$pair_id), ])
 #'
 #' @export
 ps_match <- function(data,
@@ -228,18 +258,25 @@ ps_match <- function(data,
                          stats::var(data[[score_col]][!is_t], na.rm = TRUE)) / 2)
     caliper <- caliper_sd * pooled_sd
   }
-  if (!is.numeric(ratio) || length(ratio) != 1L || is.na(ratio) || ratio != 1) {
+  if (!is.numeric(ratio) || length(ratio) != 1L || !is.finite(ratio) || ratio < 1 || ratio != round(ratio)) {
     stop(
-      sprintf("ps_match(): Only 1:1 matching (`ratio = 1`) is currently supported, not `ratio = %s`.",
-                         paste(deparse(ratio), collapse = "")),
+      sprintf("ps_match(): `ratio` must be one whole number of at least 1, not `ratio = %s`.",
+              paste(deparse(ratio), collapse = "")),
       call. = FALSE
     )
   }
+  ratio <- as.integer(ratio)
 
   # ---- Warn if pair_id column already exists in input data ---------------
   if ("pair_id" %in% names(data)) {
     warning(
       "ps_match(): Input data already contains a column named 'pair_id'. It will be overwritten.",
+      call. = FALSE
+    )
+  }
+  if (ratio > 1L && "match_wt" %in% names(data)) {
+    warning(
+      "ps_match(): Input data already contains a column named 'match_wt'. It will be overwritten.",
       call. = FALSE
     )
   }
@@ -259,60 +296,73 @@ ps_match <- function(data,
   id_rank_c <- rank(data[[id_col]][idx_c], ties.method = "first", na.last = TRUE)
 
   # ---- Nearest-neighbour matching (greedy, without replacement) ----------
-  # Pre-allocate to maximum possible size to avoid O(n^2) vector growth.
-  n_t       <- length(idx_t)
-  matched_c <- logical(length(idx_c))    # TRUE = this control already used
-  pair_t    <- integer(n_t)
-  pair_c    <- integer(n_t)
-  k         <- 0L                        # matched pairs found so far
+  # Rounds: every treated patient, in one random order, takes its nearest
+  # eligible control before any takes a second, as the SAS greedy macros do.
+  n_t        <- length(idx_t)
+  set_c      <- integer(length(idx_c))   # treated position each control went to; 0 = still free
+  n_ctrl     <- integer(n_t)             # controls found by each treated patient
+  first_rank <- integer(n_t)             # order of each treated patient's first control: the set id
+  n_sets     <- 0L
 
   # Randomise treated order to reduce order-dependence.
   # Use seed if supplied for reproducibility.
   if (!is.null(seed)) withr::local_seed(seed)
   order_t <- sample(seq_len(n_t))
 
-  for (i in order_t) {
-    remaining_idx <- which(!matched_c)
-    if (length(remaining_idx) == 0L) break
+  for (round in seq_len(ratio)) {
+    for (i in order_t) {
+      # Missed a control last round: the pool only shrinks, so it cannot find one now.
+      if (n_ctrl[i] < round - 1L) next
+      remaining_idx <- which(set_c == 0L)
+      if (length(remaining_idx) == 0L) break
 
-    dists     <- abs(ps_t[i] - ps_c[remaining_idx])
-    # The caliper goes first: a control within the tie tolerance of the nearest
-    # one but outside the caliper must not displace an eligible one (#122).
-    if (!is.null(caliper)) {
-      remaining_idx <- remaining_idx[dists <= caliper]
-      dists         <- dists[dists <= caliper]
+      dists     <- abs(ps_t[i] - ps_c[remaining_idx])
+      # The caliper goes first: a control within the tie tolerance of the nearest
+      # one but outside the caliper must not displace an eligible one (#122).
+      if (!is.null(caliper)) {
+        remaining_idx <- remaining_idx[dists <= caliper]
+        dists         <- dists[dists <= caliper]
+      }
+      if (!length(dists)) next
+      tied      <- which(dists <= min(dists) + 1e-12)
+      best_pos  <- tied[which.min(id_rank_c[remaining_idx[tied]])]  # position within remaining_idx
+      best      <- remaining_idx[best_pos]    # index into idx_c
+
+      set_c[best] <- i
+      n_ctrl[i]   <- n_ctrl[i] + 1L
+      if (n_ctrl[i] == 1L) {
+        n_sets        <- n_sets + 1L
+        first_rank[i] <- n_sets
+      }
     }
-    if (!length(dists)) next
-    tied      <- which(dists <= min(dists) + 1e-12)
-    best_pos  <- tied[which.min(id_rank_c[remaining_idx[tied]])]  # position within remaining_idx
-    best      <- remaining_idx[best_pos]    # index into idx_c
-
-    k              <- k + 1L
-    matched_c[best] <- TRUE
-    pair_t[k]      <- idx_t[i]
-    pair_c[k]      <- idx_c[best]
   }
 
-  # Trim to actual matched count
-  if (k > 0L) {
-    pair_t <- pair_t[seq_len(k)]
-    pair_c <- pair_c[seq_len(k)]
-  } else {
-    pair_t <- integer(0)
-    pair_c <- integer(0)
-  }
+  matched_t <- which(n_ctrl > 0L)
+  matched_t <- matched_t[order(first_rank[matched_t])]
+  used_c    <- which(set_c > 0L)
+  pair_t    <- idx_t[matched_t]
+  pair_c    <- idx_c[used_c]
 
   # ---- Build output data frame -------------------------------------------
   out <- data
   out[[match_col]] <- 0L
   out[[match_col]][c(pair_t, pair_c)] <- 1L
 
-  # Pair identifier: integer 1..n_pairs for matched rows; NA for unmatched
+  # Match-set identifier: 1..n_sets for matched rows, shared by a treated
+  # patient and its controls; NA for unmatched rows.
   out[["pair_id"]] <- NA_integer_
   if (length(pair_t) > 0L) {
-    pair_ids <- seq_along(pair_t)
-    out[["pair_id"]][pair_t] <- pair_ids
-    out[["pair_id"]][pair_c] <- pair_ids
+    out[["pair_id"]][pair_t] <- first_rank[matched_t]
+    out[["pair_id"]][pair_c] <- first_rank[set_c[used_c]]
+  }
+
+  # Matched-analysis weight, 1:k only: treated 1, each control 1 / (controls in its set).
+  weight_col <- NA_character_
+  if (ratio > 1L) {
+    weight_col <- "match_wt"
+    out[[weight_col]] <- NA_real_
+    out[[weight_col]][pair_t] <- 1
+    out[[weight_col]][pair_c] <- 1 / n_ctrl[set_c[used_c]]
   }
 
   # ---- SMD diagnostics ---------------------------------------------------
@@ -325,7 +375,8 @@ ps_match <- function(data,
   smd_before <- .smd_table(data[!excluded, , drop = FALSE], treatment_col, covariates, types = types)
 
   matched_rows <- out[[match_col]] == 1L
-  smd_after    <- .smd_table(out[matched_rows, ], treatment_col, covariates, types = types)
+  smd_after    <- .smd_table(out[matched_rows, ], treatment_col, covariates,
+                             weight_col = if (ratio > 1L) weight_col, types = types)
 
   n_matched_t <- length(pair_t)
   n_matched_c <- length(pair_c)
@@ -343,6 +394,17 @@ ps_match <- function(data,
     n       = c(n_matched_c, n_matched_t)
   )
 
+  tables <- list(
+    smd_before           = smd_before,
+    smd_after            = smd_after,
+    group_counts_before  = group_counts_before,
+    group_counts_after   = group_counts_after
+  )
+  if (ratio > 1L) {
+    tables$set_sizes <- data.frame(n_controls = seq_len(ratio),
+                                   n_sets     = tabulate(n_ctrl[n_ctrl > 0L], nbins = ratio))
+  }
+
   # ---- Assemble ps_data object -------------------------------------------
   new_ps_data(
     data = out,
@@ -356,19 +418,17 @@ ps_match <- function(data,
       scale         = scale,
       caliper       = caliper,
       caliper_sd    = caliper_sd,
-      method        = "nearest-neighbour 1:1",
+      method        = sprintf("nearest-neighbour 1:%d", ratio),
       seed          = if (is.null(seed)) NA_integer_ else seed,
       n_total       = nrow(data),
       n_excluded    = sum(excluded),
-      n_matched     = n_matched_t,   # matched pairs (each arm)
-      n_unmatched   = length(idx_t) - n_matched_t
+      n_matched     = n_matched_t,   # matched sets, so matched treated patients
+      n_unmatched   = length(idx_t) - n_matched_t,
+      ratio         = ratio,
+      weight_col    = weight_col,
+      n_short       = sum(n_ctrl > 0L & n_ctrl < ratio)
     ),
-    tables = list(
-      smd_before           = smd_before,
-      smd_after            = smd_after,
-      group_counts_before  = group_counts_before,
-      group_counts_after   = group_counts_after
-    ),
+    tables = tables,
     subclass = "ps_match",
     provenance = .provenance("nearest-neighbour matching", seed)
   )
