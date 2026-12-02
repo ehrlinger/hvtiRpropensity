@@ -126,7 +126,10 @@ rows labelled \code{"pooled"}.
 \item \code{fit_statistics}: \code{criterion} (\code{AIC}, \code{SC}, \verb{-2 Log L}),
 \code{intercept_only} and \code{intercept_and_covariates}, PROC LOGISTIC's Model Fit
 Statistics. SC is the Schwarz criterion,
-\eqn{-2 \log L + k \log n}{-2 log L + k log(n)}.
+\eqn{-2 \log L + k \log n}{-2 log L + k log(n)}. The intercept-only
+model keeps the formula's offset, as PROC LOGISTIC's does; for an ordinal
+or nominal model with an offset, or a nominal model without an intercept,
+it is not computed and the column is \code{NA}.
 \item \code{global_tests}: the likelihood-ratio and Wald tests that every
 coefficient other than the intercepts is zero (\code{test}, \code{statistic}, \code{df},
 \code{df_den}, \code{p.value}). PROC LOGISTIC's score test is not computed.

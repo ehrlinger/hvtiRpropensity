@@ -25,7 +25,7 @@ exclusions: list(
       object_usage_linter = c(175L, 212L, 419L, 429L, 460L)
     ),
     "R/lm-fit.R" = list(
-      object_usage_linter = c(263L, 272L, 322L, 512L)
+      object_usage_linter = c(266L, 275L, 325L, 515L)
     ),
     "R/lm-validate.R" = list(
       object_usage_linter = c(65L, 170L)

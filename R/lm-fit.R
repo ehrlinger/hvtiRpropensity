@@ -90,7 +90,10 @@
 #' - `fit_statistics`: `criterion` (`AIC`, `SC`, `-2 Log L`),
 #'   `intercept_only` and `intercept_and_covariates`, PROC LOGISTIC's Model Fit
 #'   Statistics. SC is the Schwarz criterion,
-#'   \eqn{-2 \log L + k \log n}{-2 log L + k log(n)}.
+#'   \eqn{-2 \log L + k \log n}{-2 log L + k log(n)}. The intercept-only
+#'   model keeps the formula's offset, as PROC LOGISTIC's does; for an ordinal
+#'   or nominal model with an offset, or a nominal model without an intercept,
+#'   it is not computed and the column is `NA`.
 #' - `global_tests`: the likelihood-ratio and Wald tests that every
 #'   coefficient other than the intercepts is zero (`test`, `statistic`, `df`,
 #'   `df_den`, `p.value`). PROC LOGISTIC's score test is not computed.
