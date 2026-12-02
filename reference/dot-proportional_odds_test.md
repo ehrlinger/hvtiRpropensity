@@ -2,8 +2,9 @@
 
 The test PROC LOGISTIC prints for a cumulative-logit model: the score
 statistic, at the proportional-odds estimates, for the model that gives
-each cumulative logit its own slopes, using that model's expected
-information.
+each cumulative logit its own slopes, using that model's observed
+information (the negative Hessian of its log-likelihood), as
+`PROC LOGISTIC` does.
 
 ## Usage
 
