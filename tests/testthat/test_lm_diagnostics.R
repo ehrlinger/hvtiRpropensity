@@ -192,7 +192,18 @@ test_that("the decile table groups as PROC RANK GROUPS=10 TIES=MEAN does", {
   expect_equal(row$p.value, if (row$cases > 1) 2 * stats::pt(z, row$cases - 1, lower.tail = FALSE) else NA_real_)
 
   fit <- diag_binary()
-  expect_equal(fit$tables$deciles$cases[[1L]], sum(!is.na(fit$data$prob)))
+  expect_equal(fit$tables$deciles$cases[[1L]], length(fit$models[[1L]]$y))
+
+  # Imputed: one table per imputation, each over that imputation's own fit.
+  mi <- diag_binary(diag_fixture(), imputation_col = "imputation")
+  dec <- mi$tables$deciles
+  expect_identical(unique(dec$imputation), c("1", "2", "3"))
+  for (i in c("1", "2", "3")) {
+    m <- mi$models[[i]]
+    one <- dec[dec$imputation == i, ]
+    expect_equal(one$cases[[1L]], length(m$y))
+    expect_equal(one$expected[[1L]], sum(m$fitted.values))
+  }
 })
 
 test_that("the proportional-odds score is the gradient of the unconstrained model", {
@@ -318,34 +329,46 @@ test_that("the proportional-odds statistic matches an independent numerical comp
   lev <- ifelse(u < stats::plogis(-0.5 - x1), 1L,
                 ifelse(u < stats::plogis(0.8 - 0.3 * x1 + 0.5 * x2), 2L,
                        ifelse(u < stats::plogis(2 - 0.6 * x1), 3L, 4L)))
-  sim <- data.frame(y = c("a", "b", "c", "d")[lev], x1 = x1, x2 = x2)
+  sim <- data.frame(y = c("a", "b", "c", "d")[lev], x1 = x1, x2 = x2, off = stats::runif(n, -1, 1))
+  independent <- function(fit) {
+    m <- fit$models[[1L]]
+    z <- cbind(1, stats::model.matrix(m)[, -1L, drop = FALSE])
+    off <- stats::model.offset(m$model)
+    if (is.null(off)) off <- rep(0, nrow(z))
+    y <- as.integer(m$model[[1L]])
+    cuts <- length(m$zeta)
+    q <- ncol(z)
+    theta <- unlist(lapply(seq_len(cuts), function(k) c(m$zeta[[k]], -stats::coef(m))))
+    # polr: P(Y <= k) = plogis(zeta_k - x'b - offset).
+    probs <- function(th, i) {
+      eta <- vapply(seq_len(cuts), function(k) sum(z[i, ] * th[(k - 1L) * q + seq_len(q)]), numeric(1L)) - off[[i]]
+      diff(c(0, stats::plogis(eta), 1))
+    }
+    grad <- function(i, j) {
+      vapply(seq_along(theta), function(l) {
+        up <- theta
+        dn <- theta
+        up[[l]] <- up[[l]] + 1e-6
+        dn[[l]] <- dn[[l]] - 1e-6
+        (log(probs(up, i)[[j]]) - log(probs(dn, i)[[j]])) / 2e-6
+      }, numeric(1L))
+    }
+    # The implied probabilities are the fitted ones, offset included.
+    implied <- t(vapply(seq_along(y), function(i) probs(theta, i), numeric(cuts + 1L)))
+    expect_equal(unname(implied), unname(m$fitted.values), tolerance = 1e-8)
+    score <- 0
+    info <- 0
+    for (i in seq_along(y)) {
+      p <- probs(theta, i)
+      score <- score + grad(i, y[[i]])
+      for (j in seq_along(p)) info <- info + p[[j]] * tcrossprod(grad(i, j))
+    }
+    drop(crossprod(score, solve(info, score)))
+  }
   fit <- fit_logistic(y ~ x1 + x2, sim, family = "ordinal", outcome_levels = c("a", "b", "c", "d"))
-  m <- fit$models[[1L]]
-  z <- cbind(1, stats::model.matrix(m)[, -1L])
-  y <- as.integer(m$model[[1L]])
-  cuts <- length(m$zeta)
-  q <- ncol(z)
-  theta <- unlist(lapply(seq_len(cuts), function(k) c(m$zeta[[k]], -stats::coef(m))))
-  probs <- function(th, zi) {
-    eta <- vapply(seq_len(cuts), function(k) sum(zi * th[(k - 1L) * q + seq_len(q)]), numeric(1L))
-    diff(c(0, stats::plogis(eta), 1))
-  }
-  grad <- function(zi, j) {
-    vapply(seq_along(theta), function(i) {
-      up <- theta
-      dn <- theta
-      up[[i]] <- up[[i]] + 1e-6
-      dn[[i]] <- dn[[i]] - 1e-6
-      (log(probs(up, zi)[[j]]) - log(probs(dn, zi)[[j]])) / 2e-6
-    }, numeric(1L))
-  }
-  score <- 0
-  info <- 0
-  for (i in seq_len(n)) {
-    p <- probs(theta, z[i, ])
-    score <- score + grad(z[i, ], y[[i]])
-    for (j in seq_along(p)) info <- info + p[[j]] * tcrossprod(grad(z[i, ], j))
-  }
-  expect_equal(fit$tables$proportional_odds$statistic, drop(crossprod(score, solve(info, score))), tolerance = 1e-5)
+  expect_equal(fit$tables$proportional_odds$statistic, independent(fit), tolerance = 1e-5)
   expect_identical(fit$tables$proportional_odds$df, 4)
+  offset_fit <- fit_logistic(y ~ x1 + x2 + offset(off), sim, family = "ordinal",
+                             outcome_levels = c("a", "b", "c", "d"))
+  expect_equal(offset_fit$tables$proportional_odds$statistic, independent(offset_fit), tolerance = 1e-5)
 })

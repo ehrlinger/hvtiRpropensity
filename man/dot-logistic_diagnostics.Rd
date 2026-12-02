@@ -4,16 +4,12 @@
 \alias{.logistic_diagnostics}
 \title{Fit diagnostics for a fit_logistic() bundle}
 \usage{
-.logistic_diagnostics(models, family, probability = NULL, event = NULL)
+.logistic_diagnostics(models, family)
 }
 \arguments{
 \item{models}{Fitted models, one per imputation, named by imputation.}
 
 \item{family}{Model family.}
-
-\item{probability}{Averaged predicted probability of the event (binary).}
-
-\item{event}{Event indicator parallel to \code{probability} (binary).}
 }
 \value{
 A named list of tables.

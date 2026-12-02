@@ -309,7 +309,10 @@
   design <- design[, colnames(design) != "(Intercept)", drop = FALSE]
   y <- as.integer(model$model[[1L]])
   n_cuts <- length(model$zeta)
-  eta <- outer(-drop(design %*% stats::coef(model)), model$zeta, `+`)
+  # The offset stays in every cumulative logit, fixed, as it is in the fit.
+  offset <- stats::model.offset(model$model)
+  if (is.null(offset)) offset <- 0
+  eta <- outer(-(drop(design %*% stats::coef(model)) + offset), model$zeta, `+`)
   cumulative <- cbind(0, stats::plogis(eta), 1)
   probability <- cumulative[, -1L, drop = FALSE] - cumulative[, -(n_cuts + 2L), drop = FALSE]
   density <- stats::dlogis(eta)
@@ -343,11 +346,9 @@
 #'
 #' @param models Fitted models, one per imputation, named by imputation.
 #' @param family Model family.
-#' @param probability Averaged predicted probability of the event (binary).
-#' @param event Event indicator parallel to `probability` (binary).
 #' @return A named list of tables.
 #' @keywords internal
-.logistic_diagnostics <- function(models, family, probability = NULL, event = NULL) {
+.logistic_diagnostics <- function(models, family) {
   labels <- names(models)
   if (is.null(labels) || any(!nzchar(labels))) labels <- as.character(seq_along(models))
   components <- lapply(models, .model_components, family = family)
@@ -436,8 +437,10 @@
                  stringsAsFactors = FALSE)
     }))
     out$hosmer_lemeshow_partition <- do.call(rbind, partitions)
-    keep <- !is.na(probability) & !is.na(event)
-    out$deciles <- .decile_table(probability[keep], event[keep])
+    out$deciles <- do.call(rbind, lapply(seq_along(models), function(i) {
+      cbind(imputation = labels[[i]], .decile_table(models[[i]]$fitted.values, models[[i]]$y),
+            stringsAsFactors = FALSE)
+    }))
   }
 
   if (identical(family, "ordinal") && inherits(models[[1L]], "polr") && length(tested)) {

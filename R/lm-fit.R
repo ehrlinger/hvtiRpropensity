@@ -112,8 +112,8 @@
 #'   and the partition itself (`group`, `n`, observed and expected events and
 #'   non-events). With fewer than three groups there is no test and its
 #'   columns are `NA`.
-#' - `deciles` (binary): the `%deciles` table over the averaged predicted
-#'   probabilities in `$data`. Patients are ranked into ten groups as
+#' - `deciles` (binary): the `%deciles` table of each imputation's model.
+#'   Patients are ranked into ten groups as
 #'   `PROC RANK GROUPS=10 TIES=MEAN` ranks them; for each, `cases`, `expected`
 #'   and `observed` events, `mean_probability`, `mean_event`, `abs_diff`
 #'   (expected less observed), `pct_diff`, the macro's `%CHISQGF` `p.value`,
@@ -512,13 +512,7 @@ fit_logistic <- function(formula, data,
     by_imputation = inference$by_imputation,
     fit_status = status
   )
-  tables <- c(tables, .logistic_diagnostics(
-    fitted$models, family,
-    probability = if (identical(family, "binary")) scored[[prediction_names]],
-    event = if (identical(family, "binary")) {
-      as.integer(as.character(scored[[outcome_col]]) == declared_event)
-    }
-  ))
+  tables <- c(tables, .logistic_diagnostics(fitted$models, family))
   new_ps_data(scored, meta, tables, fitted$models, subclass = "lm_fit",
               provenance = .provenance(paste0("logistic-", family)))
 }

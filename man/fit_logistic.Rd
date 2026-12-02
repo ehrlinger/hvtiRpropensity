@@ -148,8 +148,8 @@ groups of equal size that never split patients with equal probabilities,
 and the partition itself (\code{group}, \code{n}, observed and expected events and
 non-events). With fewer than three groups there is no test and its
 columns are \code{NA}.
-\item \code{deciles} (binary): the \verb{\%deciles} table over the averaged predicted
-probabilities in \verb{$data}. Patients are ranked into ten groups as
+\item \code{deciles} (binary): the \verb{\%deciles} table of each imputation's model.
+Patients are ranked into ten groups as
 \verb{PROC RANK GROUPS=10 TIES=MEAN} ranks them; for each, \code{cases}, \code{expected}
 and \code{observed} events, \code{mean_probability}, \code{mean_event}, \code{abs_diff}
 (expected less observed), \code{pct_diff}, the macro's \verb{\%CHISQGF} \code{p.value},
