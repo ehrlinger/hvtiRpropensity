@@ -109,7 +109,9 @@
     n_levels <- length(model$lev)
   } else {
     indicator <- model$residuals + model$fitted.values
-    if (is.null(dim(indicator))) indicator <- cbind(1 - indicator, indicator)
+    # A two-level multinom() keeps one probability column, as a vector or as
+    # an n x 1 matrix: the second level's.
+    if (NCOL(indicator) == 1L) indicator <- cbind(1 - as.vector(indicator), as.vector(indicator))
     y <- max.col(round(indicator), ties.method = "first")
     n_levels <- ncol(indicator)
   }
@@ -119,6 +121,12 @@
 
 #' The AIC, SC and -2 log L of a fit and of its intercept-only model
 #'
+#' The intercept-only model keeps the fit's offset and, without an intercept,
+#' is the offset alone, as PROC LOGISTIC's is. A [stats::glm()] reports that
+#' model's deviance itself. For [MASS::polr()] and [nnet::multinom()] it is
+#' computed from the response counts, which holds only with intercepts and no
+#' offset; otherwise the intercept-only column is `NA`.
+#'
 #' @param model Fitted model.
 #' @param n_parameters Number of estimated parameters, intercepts included.
 #' @return A data frame in the layout of PROC LOGISTIC's Model Fit Statistics.
@@ -126,9 +134,18 @@
 .fit_statistics <- function(model, n_parameters) {
   counts <- .analysed_response(model)$counts
   n <- sum(counts)
-  seen <- counts[counts > 0L]
-  null_m2 <- -2 * sum(seen * log(seen / n))
-  null_k <- length(counts) - 1L
+  tt <- stats::terms(model)
+  intercept <- attr(tt, "intercept") == 1L
+  if (inherits(model, "glm")) {
+    null_m2 <- model$null.deviance
+    null_k <- as.integer(intercept)
+  } else if (!is.null(attr(tt, "offset")) || (!intercept && !inherits(model, "polr"))) {
+    null_m2 <- null_k <- NA_real_
+  } else {
+    seen <- counts[counts > 0L]
+    null_m2 <- -2 * sum(seen * log(seen / n))
+    null_k <- length(counts) - 1L
+  }
   model_m2 <- -2 * as.numeric(stats::logLik(model))
   data.frame(
     criterion = c("AIC", "SC", "-2 Log L"),

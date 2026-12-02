@@ -15,6 +15,10 @@
 A data frame in the layout of PROC LOGISTIC's Model Fit Statistics.
 }
 \description{
-The AIC, SC and -2 log L of a fit and of its intercept-only model
+The intercept-only model keeps the fit's offset and, without an intercept,
+is the offset alone, as PROC LOGISTIC's is. A \code{\link[stats:glm]{stats::glm()}} reports that
+model's deviance itself. For \code{\link[MASS:polr]{MASS::polr()}} and \code{\link[nnet:multinom]{nnet::multinom()}} it is
+computed from the response counts, which holds only with intercepts and no
+offset; otherwise the intercept-only column is \code{NA}.
 }
 \keyword{internal}

@@ -273,3 +273,79 @@ test_that("an intercept-only model reports fit statistics and no tests", {
   expect_equal(fit$tables$association$c, 0.5)
   expect_true(is.na(fit$tables$hosmer_lemeshow$p.value))
 })
+
+test_that("a two-level nominal model has the binary model's intercept-only fit", {
+  skip_if_not_installed("nnet")
+  one <- diag_fixture()
+  one <- one[one$imputation == 1L, ]
+  one$two <- c("a", "b")[one$binary + 1L]
+  fit <- fit_logistic(two ~ x1_imp + x2, one, family = "nominal",
+                      outcome_levels = c("a", "b"), reference_level = "a")
+  ref <- stats::glm(binary ~ x1_imp + x2, stats::binomial(), one)
+  fs <- fit$tables$fit_statistics
+  expect_equal(fs$intercept_only[fs$criterion == "-2 Log L"], ref$null.deviance, tolerance = 1e-6)
+  lr <- fit$tables$global_tests
+  expect_equal(lr$statistic[lr$test == "Likelihood Ratio"], ref$null.deviance - ref$deviance, tolerance = 1e-5)
+})
+
+test_that("the intercept-only model keeps an offset and drops a missing intercept", {
+  skip_if_not_installed("MASS")
+  one <- diag_fixture()
+  one <- one[one$imputation == 1L, ]
+  for (f in list(binary ~ x1_imp + offset(x2), binary ~ 0 + x1_imp + x2)) {
+    fit <- diag_binary(one, f)
+    g <- fit$models[[1L]]
+    gt <- fit$tables$global_tests
+    expect_equal(gt$statistic[gt$test == "Likelihood Ratio"], g$null.deviance - g$deviance)
+  }
+  fs <- diag_binary(one, binary ~ 0 + x1_imp + x2)$tables$fit_statistics
+  expect_equal(fs$intercept_only[fs$criterion == "AIC"], fs$intercept_only[fs$criterion == "-2 Log L"])
+
+  # polr has no deviance for its offset-only model, so it reports none.
+  po <- fit_logistic(ordinal ~ x1_imp + offset(x2), one, family = "ordinal",
+                     outcome_levels = c("low", "mid", "high"))
+  expect_true(all(is.na(po$tables$fit_statistics$intercept_only)))
+  expect_true(is.na(po$tables$global_tests$statistic[po$tables$global_tests$test == "Likelihood Ratio"]))
+})
+
+test_that("the proportional-odds statistic matches an independent numerical computation", {
+  skip_if_not_installed("MASS")
+  withr::local_seed(1)
+  n <- 150
+  x1 <- stats::rnorm(n)
+  x2 <- stats::rbinom(n, 1, 0.4)
+  u <- stats::runif(n)
+  lev <- ifelse(u < stats::plogis(-0.5 - x1), 1L,
+                ifelse(u < stats::plogis(0.8 - 0.3 * x1 + 0.5 * x2), 2L,
+                       ifelse(u < stats::plogis(2 - 0.6 * x1), 3L, 4L)))
+  sim <- data.frame(y = c("a", "b", "c", "d")[lev], x1 = x1, x2 = x2)
+  fit <- fit_logistic(y ~ x1 + x2, sim, family = "ordinal", outcome_levels = c("a", "b", "c", "d"))
+  m <- fit$models[[1L]]
+  z <- cbind(1, stats::model.matrix(m)[, -1L])
+  y <- as.integer(m$model[[1L]])
+  cuts <- length(m$zeta)
+  q <- ncol(z)
+  theta <- unlist(lapply(seq_len(cuts), function(k) c(m$zeta[[k]], -stats::coef(m))))
+  probs <- function(th, zi) {
+    eta <- vapply(seq_len(cuts), function(k) sum(zi * th[(k - 1L) * q + seq_len(q)]), numeric(1L))
+    diff(c(0, stats::plogis(eta), 1))
+  }
+  grad <- function(zi, j) {
+    vapply(seq_along(theta), function(i) {
+      up <- theta
+      dn <- theta
+      up[[i]] <- up[[i]] + 1e-6
+      dn[[i]] <- dn[[i]] - 1e-6
+      (log(probs(up, zi)[[j]]) - log(probs(dn, zi)[[j]])) / 2e-6
+    }, numeric(1L))
+  }
+  score <- 0
+  info <- 0
+  for (i in seq_len(n)) {
+    p <- probs(theta, z[i, ])
+    score <- score + grad(z[i, ], y[[i]])
+    for (j in seq_along(p)) info <- info + p[[j]] * tcrossprod(grad(z[i, ], j))
+  }
+  expect_equal(fit$tables$proportional_odds$statistic, drop(crossprod(score, solve(info, score))), tolerance = 1e-5)
+  expect_identical(fit$tables$proportional_odds$df, 4)
+})

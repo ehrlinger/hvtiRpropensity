@@ -2,7 +2,9 @@
   so an analyst can judge a fit without its listing. A new "Fit tables"
   section on its help page describes each one.
   * `$tables$fit_statistics`: AIC, SC and −2 log L, for the intercept-only
-    model and the full model.
+    model and the full model. The intercept-only model keeps any offset. It
+    is `NA` for an ordinal or nominal model with an offset, and for a nominal
+    model without an intercept.
   * `$tables$global_tests`: the likelihood-ratio and Wald tests of all the
     slopes.
   * `$tables$type3`: one Wald test per effect.
