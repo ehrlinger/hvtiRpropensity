@@ -56,7 +56,7 @@ character column that varies is used, except identifier-like text columns
 
 \item{match_col}{Name of the output match-indicator column appended
 to \verb{$data}.  Default \code{"match"}.  If the column already exists it is
-overwritten.}
+overwritten.  It cannot be \code{"match_wt"} when \code{ratio > 1}.}
 
 \item{ratio}{The most controls matched to each treated patient:
 one whole number, at least \code{1}.  Default \code{1} (1:1 pairs).  Above \code{1},

@@ -143,6 +143,13 @@ test_that("ratio must be one whole number of at least 1", {
   }
 })
 
+test_that("a match_col named match_wt is refused when ratio > 1", {
+  # The weight would overwrite the match flag written under the same name.
+  expect_error(ps_match(toy, "trt", score_col = "ps", ratio = 2, match_col = "match_wt"),
+               "`match_col` cannot be \"match_wt\"", fixed = TRUE)
+  expect_no_error(ps_match(toy, "trt", score_col = "ps", ratio = 1, match_col = "match_wt"))
+})
+
 # ---- Downstream ------------------------------------------------------------
 
 test_that("sa_rosenbaum() refuses match sets with more than one control", {
