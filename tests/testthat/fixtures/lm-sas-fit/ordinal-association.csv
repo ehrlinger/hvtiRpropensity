@@ -1,0 +1,5 @@
+Label1,cValue1,nValue1,Label2,cValue2,nValue2
+Percent Concordant,54.0,53.9592760180995,Somers' D,0.079,0.07918552036199
+Percent Discordant,46.0,46.0407239819004,Gamma,0.079,0.07918552036199
+Percent Tied,0.0,0,Tau-a,0.052,0.05243445692883
+Pairs,2652,2652,c,0.540,0.53959276018099

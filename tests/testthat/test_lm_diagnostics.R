@@ -356,12 +356,25 @@ test_that("the proportional-odds statistic matches an independent numerical comp
     # The implied probabilities are the fitted ones, offset included.
     implied <- t(vapply(seq_along(y), function(i) probs(theta, i), numeric(cuts + 1L)))
     expect_equal(unname(implied), unname(m$fitted.values), tolerance = 1e-8)
-    score <- 0
-    info <- 0
-    for (i in seq_along(y)) {
-      p <- probs(theta, i)
-      score <- score + grad(i, y[[i]])
-      for (j in seq_along(p)) info <- info + p[[j]] * tcrossprod(grad(i, j))
+    score <- Reduce(`+`, lapply(seq_along(y), function(i) grad(i, y[[i]])))
+    # The OBSERVED information, as PROC LOGISTIC uses: the negative Hessian of
+    # the total log-likelihood, by central differences. An expected-information
+    # check agreed with the expected-information code and missed SAS by 11%.
+    loglik <- function(th) sum(vapply(seq_along(y), function(i) log(probs(th, i)[[y[[i]]]]), numeric(1L)))
+    h <- 1e-4
+    nth <- length(theta)
+    info <- matrix(0, nth, nth)
+    for (a in seq_len(nth)) {
+      for (b in a:nth) {
+        shift <- function(sa, sb) {
+          th <- theta
+          th[[a]] <- th[[a]] + sa * h
+          th[[b]] <- th[[b]] + sb * h
+          loglik(th)
+        }
+        info[a, b] <- -(shift(1, 1) - shift(1, -1) - shift(-1, 1) + shift(-1, -1)) / (4 * h^2)
+        info[b, a] <- info[a, b]
+      }
     }
     drop(crossprod(score, solve(info, score)))
   }
