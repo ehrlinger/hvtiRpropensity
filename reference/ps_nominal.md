@@ -117,9 +117,11 @@ An object of class `c("ps_nominal", "ps_data")` with:
   Named list: `smd`, `group_counts` (`group`, `n`), and the model tables
   of
   [`fit_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/fit_logistic.md):
-  `estimates`, `covariance`, `by_imputation` and `fit_status`. `smd` has
-  one row per covariate and pair of levels: `variable`, `level`,
-  `versus`, `smd`.
+  `estimates`, `covariance`, `by_imputation`, `fit_status` and the fit
+  tables (see "Fit tables" in
+  [`fit_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/fit_logistic.md)).
+  `smd` has one row per covariate and pair of levels: `variable`,
+  `level`, `versus`, `smd`.
 
 - `$models`:
 
@@ -190,7 +192,7 @@ if (requireNamespace("nnet", quietly = TRUE)) {
 #>   Reference   : COS
 #>   Score cols  : prob_COS, prob_PER, prob_DEV, prob_CE
 #>   Method      : nominal-logistic
-#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status 
+#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3 
 #> [1] "CE"
 # }
 ```

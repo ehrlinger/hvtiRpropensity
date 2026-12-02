@@ -111,13 +111,15 @@ An object of class `c("lm_fit", "ps_data")` with:
 
   Named list: `estimates` (one row per term: `term`, `estimate`,
   `std.error`, `statistic`, `df`, `p.value`, `conf.low`, `conf.high`,
-  `odds_ratio` (`NA` for an ordinal threshold), and `pooled`, `TRUE`
-  when Rubin's rules combined imputations; a pooled `df` is Barnard and
-  Rubin's, see "Pooled degrees of freedom"), `covariance` (the
-  coefficient covariance matrix, pooled when imputed), `by_imputation`
-  (`imputation`, `term`, `estimate`, `std.error`) and `fit_status` (one
-  row per imputation: `imputation`, `converged`, `n_input`,
-  `n_analyzed`, `n_excluded`).
+  `odds_ratio`, `odds_ratio_low` and `odds_ratio_high` (the Wald limits
+  exponentiated; all three `NA` for an ordinal threshold), and `pooled`,
+  `TRUE` when Rubin's rules combined imputations; a pooled `df` is
+  Barnard and Rubin's, see "Pooled degrees of freedom"), `covariance`
+  (the coefficient covariance matrix, pooled when imputed),
+  `by_imputation` (`imputation`, `term`, `estimate`, `std.error`) and
+  `fit_status` (one row per imputation: `imputation`, `converged`,
+  `n_input`, `n_analyzed`, `n_excluded`), then the fit tables described
+  in "Fit tables".
 
 - `$models`:
 
@@ -157,6 +159,72 @@ for the recipe.
 
 `$data` is built from the lowest-numbered imputation: its rows, ordered
 as they appear there, its covariate values, and no `imputation_col`.
+
+## Fit tables
+
+`$tables` carries the tables SAS `PROC LOGISTIC` prints for a fit, and
+the decile table of the group's `%deciles` macro, so an analyst can
+judge the fit without the listing. Each has one row (or block of rows)
+per imputation, labelled in an `imputation` column; tests that combine
+the imputations add rows labelled `"pooled"`.
+
+- `fit_statistics`: `criterion` (`AIC`, `SC`, `-2 Log L`),
+  `intercept_only` and `intercept_and_covariates`, PROC LOGISTIC's Model
+  Fit Statistics. SC is the Schwarz criterion, \\-2 \log L + k \log n\\.
+  The intercept-only model keeps the formula's offset, as PROC
+  LOGISTIC's does; for an ordinal or nominal model with an offset, or a
+  nominal model without an intercept, it is not computed and the column
+  is `NA`.
+
+- `global_tests`: the likelihood-ratio and Wald tests that every
+  coefficient other than the intercepts is zero (`test`, `statistic`,
+  `df`, `df_den`, `p.value`). PROC LOGISTIC's score test is not
+  computed.
+
+- `type3`: one Wald test per effect, all of an effect's coefficients at
+  once, across every response level of a nominal model (`effect`, then
+  the columns of `global_tests`).
+
+- `association` (binary and ordinal): `pairs`, `percent_concordant`,
+  `percent_discordant`, `percent_tied`, `somers_d`, `gamma`, `tau_a` and
+  `c`, the c-statistic. An ordinal model is scored by its predicted mean
+  response level. Pairs are counted exactly, as SAS counts them with
+  `BINWIDTH=0`; by default SAS first rounds probabilities into bins
+  0.002 wide, which moves its `c` in about the third decimal.
+
+- `hosmer_lemeshow` and `hosmer_lemeshow_partition` (binary): the
+  Hosmer-Lemeshow test on PROC LOGISTIC's `LACKFIT` partition, about ten
+  groups of equal size that never split patients with equal
+  probabilities, and the partition itself (`group`, `n`, observed and
+  expected events and non-events). With fewer than three groups there is
+  no test and its columns are `NA`.
+
+- `deciles` (binary): the `%deciles` table of each imputation's model.
+  Patients are ranked into ten groups as `PROC RANK GROUPS=10 TIES=MEAN`
+  ranks them; for each, `cases`, `expected` and `observed` events,
+  `mean_probability`, `mean_event`, `abs_diff` (expected less observed),
+  `pct_diff`, the macro's `%CHISQGF` `p.value`, and `min_probability`
+  and `max_probability`. The first row, `decile` `NA`, is the whole
+  cohort.
+
+- `proportional_odds` (ordinal, three or more levels): the score test of
+  the proportional-odds assumption, with \\p(J - 2)\\ degrees of freedom
+  for \\p\\ slopes and \\J\\ levels.
+
+A test on one imputation is a chi-square, with `df_den` `NA`. A pooled
+test is Li, Raghunathan and Rubin's (1991) D1: an F statistic on `df`
+and `df_den` degrees of freedom, built from the pooled coefficients and
+the within- and between-imputation covariance. It is the test SAS
+`PROC MIANALYZE` reports for a `TEST` statement with the `MULT` option.
+Fit statistics, the likelihood-ratio test, association and
+Hosmer-Lemeshow have no pooled form here and are reported for each
+imputation.
+
+Li KH, Raghunathan TE, Rubin DB (1991). Large-sample significance levels
+from multiply imputed data using moment-based statistics and an F
+reference distribution. *Journal of the American Statistical
+Association*, 86(416), 1065–1073.
+[doi:10.1080/01621459.1991.10475152](https://doi.org/10.1080/01621459.1991.10475152)
 
 ## Pooled degrees of freedom
 

@@ -131,7 +131,9 @@ An object of class `c("ps_logistic", "ps_data")` with:
   Named list: `smd` (`variable`, `smd`), `group_counts`, and the model
   tables of
   [`fit_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/fit_logistic.md):
-  `estimates`, `covariance`, `by_imputation` and `fit_status`.
+  `estimates`, `covariance`, `by_imputation`, `fit_status` and the fit
+  tables (see "Fit tables" in
+  [`fit_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/fit_logistic.md)).
   `group_counts` has one row per treatment level, named as declared,
   with a logical `treated` flag and the count `n`.
 
@@ -227,7 +229,7 @@ print(obj)
 #>   PS column   : prob_t
 #>   Weight col  : mt_wt
 #>   Method      : logistic
-#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status 
+#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, hosmer_lemeshow, hosmer_lemeshow_partition, deciles 
 summary(obj)
 #> Summary of <ps_logistic>
 #> 
@@ -252,13 +254,13 @@ summary(obj)
 #> 4           ef  0.06194245 0.01223150  5.0641747 Inf 4.101735e-07  0.03796915
 #> 5     diabetes -0.06529637 0.25459818 -0.2564683 Inf 7.975892e-01 -0.56429962
 #> 6 hypertension -0.01084919 0.23719636 -0.0457393 Inf 9.635180e-01 -0.47574552
-#>     conf.high odds_ratio pooled
-#> 1  6.79469822 69.7587783  FALSE
-#> 2 -0.07550838  0.8990757  FALSE
-#> 3  1.21092701  2.1316255  FALSE
-#> 4  0.08591575  1.0639011  FALSE
-#> 5  0.43370689  0.9367898  FALSE
-#> 6  0.45404713  0.9892094  FALSE
+#>     conf.high odds_ratio odds_ratio_low odds_ratio_high pooled
+#> 1  6.79469822 69.7587783      5.4487614      893.099698  FALSE
+#> 2 -0.07550838  0.8990757      0.8717368        0.927272  FALSE
+#> 3  1.21092701  2.1316255      1.3537014        3.356595  FALSE
+#> 4  0.08591575  1.0639011      1.0386992        1.089715  FALSE
+#> 5  0.43370689  0.9367898      0.5687584        1.542967  FALSE
+#> 6  0.45404713  0.9892094      0.6214216        1.574672  FALSE
 #> 
 #> Covariance:
 #>               (Intercept)           age        female            ef
@@ -288,6 +290,85 @@ summary(obj)
 #> Fit status:
 #>   imputation converged n_input n_analyzed n_excluded
 #> 1          1      TRUE     400        400          0
+#> 
+#> Fit statistics:
+#>   imputation criterion intercept_only intercept_and_covariates
+#> 1          1       AIC       556.5177                 462.9532
+#> 2          1        SC       560.5092                 486.9019
+#> 3          1  -2 Log L       554.5177                 450.9532
+#> 
+#> Global tests:
+#>   imputation             test statistic df df_den      p.value
+#> 1          1 Likelihood Ratio  103.5646  5     NA 9.362440e-21
+#> 2          1             Wald   73.3656  5     NA 2.039645e-14
+#> 
+#> Type3:
+#>         effect imputation test    statistic df df_den      p.value
+#> 1          age          1 Wald 45.597057050  1     NA 1.452597e-11
+#> 2       female          1 Wald 10.674889009  1     NA 1.085997e-03
+#> 3           ef          1 Wald 25.645864959  1     NA 4.101735e-07
+#> 4     diabetes          1 Wald  0.065776001  1     NA 7.975892e-01
+#> 5 hypertension          1 Wald  0.002092083  1     NA 9.635180e-01
+#> 
+#> Association:
+#>   imputation pairs percent_concordant percent_discordant percent_tied somers_d
+#> 1          1 40000            78.7475            21.2525            0  0.57495
+#>     gamma     tau_a        c
+#> 1 0.57495 0.2881955 0.787475
+#> 
+#> Hosmer lemeshow:
+#>   imputation statistic df   p.value
+#> 1          1  8.261555  8 0.4083468
+#> 
+#> Hosmer lemeshow partition:
+#>    imputation group  n events_observed events_expected nonevents_observed
+#> 1           1     1 40               5        4.414303                 35
+#> 2           1     2 40              10        8.527107                 30
+#> 3           1     3 40               8       11.545716                 32
+#> 4           1     4 40              14       15.288168                 26
+#> 5           1     5 40              19       18.774182                 21
+#> 6           1     6 40              21       21.872116                 19
+#> 7           1     7 40              25       24.880212                 15
+#> 8           1     8 40              31       27.893982                  9
+#> 9           1     9 40              35       31.352547                  5
+#> 10          1    10 40              32       35.451669                  8
+#>    nonevents_expected
+#> 1           35.585697
+#> 2           31.472893
+#> 3           28.454284
+#> 4           24.711832
+#> 5           21.225818
+#> 6           18.127884
+#> 7           15.119788
+#> 8           12.106018
+#> 9            8.647453
+#> 10           4.548331
+#> 
+#> Deciles:
+#>    imputation decile cases   expected mean_probability observed mean_event
+#> 1           1     NA   400 200.000000        0.5000000      200      0.500
+#> 2           1      0    40   4.414303        0.1103576        5      0.125
+#> 3           1      1    40   8.527107        0.2131777       10      0.250
+#> 4           1      2    40  11.545716        0.2886429        8      0.200
+#> 5           1      3    40  15.288168        0.3822042       14      0.350
+#> 6           1      4    40  18.774182        0.4693545       19      0.475
+#> 7           1      5    40  21.872116        0.5468029       21      0.525
+#> 8           1      6    40  24.880212        0.6220053       25      0.625
+#> 9           1      7    40  27.893982        0.6973495       31      0.775
+#> 10          1      8    40  31.352547        0.7838137       35      0.875
+#> 11          1      9    40  35.451669        0.8862917       32      0.800
+#>         abs_diff      pct_diff    p.value min_probability max_probability
+#> 1   7.474910e-12  1.865175e-14 1.00000000      0.02041461       0.9751462
+#> 2  -5.856975e-01 -1.464244e-02 0.76913979      0.02041461       0.1639622
+#> 3  -1.472893e+00 -3.682232e-02 0.57286543      0.16605054       0.2492342
+#> 4   3.545716e+00  8.864290e-02 0.22340044      0.24976550       0.3316736
+#> 5   1.288168e+00  3.220419e-02 0.67740434      0.33251639       0.4201779
+#> 6  -2.258182e-01 -5.645455e-03 0.94333005      0.42090547       0.5194936
+#> 7   8.721158e-01  2.180289e-02 0.78324039      0.52041601       0.5842618
+#> 8  -1.197881e-01 -2.994702e-03 0.96904101      0.58585470       0.6560178
+#> 9  -3.106018e+00 -7.765046e-02 0.29164134      0.65769760       0.7367664
+#> 10 -3.647453e+00 -9.118633e-02 0.16912034      0.73753919       0.8314533
+#> 11  3.451669e+00  8.629172e-02 0.09351541      0.83183622       0.9751462
 #> 
 
 # The function appends:
@@ -336,7 +417,7 @@ print(obj_mi)
 #>   PS column   : prob_t
 #>   Weight col  : mt_wt
 #>   Method      : logistic-MI (2 imputations)
-#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status 
+#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, hosmer_lemeshow, hosmer_lemeshow_partition, deciles 
 # Per-patient PS is the average across the two imputed-dataset predictions,
 # matching the PROC SUMMARY mean= step in the SAS template.
 head(obj_mi$data[, c("id", "tavr", "prob_t")])

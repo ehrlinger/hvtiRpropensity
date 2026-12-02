@@ -112,9 +112,11 @@ An object of class `c("ps_ordinal", "ps_data")` with:
   Named list: `smd`, `group_counts` (`group`, `n`), and the model tables
   of
   [`fit_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/fit_logistic.md):
-  `estimates`, `covariance`, `by_imputation` and `fit_status`. `smd` has
-  one row per covariate and pair of levels: `variable`, `level`,
-  `versus`, `smd`.
+  `estimates`, `covariance`, `by_imputation`, `fit_status` and the fit
+  tables (see "Fit tables" in
+  [`fit_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/fit_logistic.md)).
+  `smd` has one row per covariate and pair of levels: `variable`,
+  `level`, `versus`, `smd`.
 
 - `$models`:
 
@@ -181,7 +183,7 @@ if (requireNamespace("MASS", quietly = TRUE)) {
 #>   Treatment   : nyha_grp (3 levels: I < II < III)
 #>   Score cols  : prob_I, prob_II, prob_III
 #>   Method      : ordinal-logistic
-#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status 
+#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, proportional_odds 
 #> 
 #>   1   2   3   4   5 
 #> 180 180 180 180 180 

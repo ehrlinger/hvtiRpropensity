@@ -160,7 +160,8 @@ an ordered factor.</p></dd>
 <dt><code>$tables</code></dt>
 <dd><p>Named list: <code>smd</code>, <code>group_counts</code> (<code>group</code>, <code>n</code>), and
 the model tables of <code><a href="fit_logistic.html">fit_logistic()</a></code>: <code>estimates</code>, <code>covariance</code>,
-<code>by_imputation</code> and <code>fit_status</code>. <code>smd</code> has one row per covariate and
+<code>by_imputation</code>, <code>fit_status</code> and the fit tables (see "Fit tables" in
+<code><a href="fit_logistic.html">fit_logistic()</a></code>). <code>smd</code> has one row per covariate and
 pair of levels: <code>variable</code>, <code>level</code>, <code>versus</code>, <code>smd</code>.</p></dd>
 
 <dt><code>$models</code></dt>
@@ -227,7 +228,7 @@ imputation be used? <em>Statistical Methods in Medical Research</em>, 28(1),
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Treatment   : nyha_grp (3 levels: I &lt; II &lt; III)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Score cols  : prob_I, prob_II, prob_III</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method      : ordinal-logistic</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, proportional_odds </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   1   2   3   4   5 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 180 180 180 180 180 </span>

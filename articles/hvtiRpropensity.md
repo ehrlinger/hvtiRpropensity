@@ -132,13 +132,13 @@ outcome_model$tables$estimates
 #> 4           ef  0.04999120 0.006963766  7.178759 Inf 7.034695e-13  0.03634247
 #> 5     diabetes -0.32463972 0.158007358 -2.054586 Inf 3.991900e-02 -0.63432845
 #> 6 hypertension -0.16776550 0.143950649 -1.165438 Inf 2.438419e-01 -0.44990358
-#>     conf.high odds_ratio pooled
-#> 1  5.89680179 76.6838145  FALSE
-#> 2 -0.07503740  0.9107252  FALSE
-#> 3  0.51166161  1.2629001  FALSE
-#> 4  0.06363993  1.0512618  FALSE
-#> 5 -0.01495099  0.7227877  FALSE
-#> 6  0.11437259  0.8455521  FALSE
+#>     conf.high odds_ratio odds_ratio_low odds_ratio_high pooled
+#> 1  5.89680179 76.6838145     16.1606542     363.8718664  FALSE
+#> 2 -0.07503740  0.9107252      0.8940525       0.9277088  FALSE
+#> 3  0.51166161  1.2629001      0.9561503       1.6680606  FALSE
+#> 4  0.06363993  1.0512618      1.0370109       1.0657086  FALSE
+#> 5 -0.01495099  0.7227877      0.5302915       0.9851602  FALSE
+#> 6  0.11437259  0.8455521      0.6376896       1.1211698  FALSE
 outcome_model$tables$fit_status
 #>   imputation converged n_input n_analyzed n_excluded
 #> 1          1      TRUE    1000       1000          0
@@ -189,13 +189,13 @@ outcome_model_mi$tables$estimates
 #> 4           ef  0.04999120 0.006963766  7.178759 992.006 1.377630e-12
 #> 5     diabetes -0.32463972 0.158007358 -2.054586 992.006 4.018051e-02
 #> 6 hypertension -0.16776550 0.143950649 -1.165438 992.006 2.441221e-01
-#>      conf.low   conf.high odds_ratio pooled
-#> 1  2.78053228  5.89884904 76.6838145   TRUE
-#> 2 -0.11201339 -0.07501482  0.9107252   TRUE
-#> 3 -0.04518007  0.51200152  1.2629001   TRUE
-#> 4  0.03632580  0.06365661  1.0512618   TRUE
-#> 5 -0.63470676 -0.01457268  0.7227877   TRUE
-#> 6 -0.45024824  0.11471725  0.8455521   TRUE
+#>      conf.low   conf.high odds_ratio odds_ratio_low odds_ratio_high pooled
+#> 1  2.78053228  5.89884904 76.6838145     16.1276031     364.6175668   TRUE
+#> 2 -0.11201339 -0.07501482  0.9107252      0.8940323       0.9277297   TRUE
+#> 3 -0.04518007  0.51200152  1.2629001      0.9558254       1.6686276   TRUE
+#> 4  0.03632580  0.06365661  1.0512618      1.0369936       1.0657264   TRUE
+#> 5 -0.63470676 -0.01457268  0.7227877      0.5300909       0.9855330   TRUE
+#> 6 -0.45024824  0.11471725  0.8455521      0.6374699       1.1215563   TRUE
 outcome_model_mi$tables$fit_status
 #>   imputation converged n_input n_analyzed n_excluded
 #> 1          1      TRUE    1000       1000          0
@@ -253,7 +253,7 @@ print(obj_ps)
 #>   PS column   : prob_t
 #>   Weight col  : mt_wt
 #>   Method      : logistic
-#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status
+#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, hosmer_lemeshow, hosmer_lemeshow_partition, deciles
 ```
 
 The scored dataset can be passed directly to
@@ -317,7 +317,7 @@ print(obj_mi)
 #>   PS column   : prob_t
 #>   Weight col  : mt_wt
 #>   Method      : logistic-MI (2 imputations)
-#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status
+#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, hosmer_lemeshow, hosmer_lemeshow_partition, deciles
 
 # Per-patient PS is averaged across imputations, matching PROC SUMMARY mean=
 summary(obj_mi$data$prob_t)
@@ -387,7 +387,7 @@ print(obj_ord)
 #>   Treatment   : nyha_grp (3 levels: I < II < III)
 #>   Score cols  : prob_I, prob_II, prob_III
 #>   Method      : ordinal-logistic
-#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status
+#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, proportional_odds
 
 # One marginal probability column per level
 head(obj_ord$data[, c("id", "nyha_grp",
@@ -432,7 +432,7 @@ print(obj_nom)
 #>   Reference   : COS
 #>   Score cols  : prob_COS, prob_PER, prob_DEV, prob_CE
 #>   Method      : nominal-logistic
-#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status
+#>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3
 
 # One probability column per repair type (analogous to p_cos, p_per, etc.)
 head(obj_nom$data[, c("id", "rtyp", obj_nom$meta$score_cols)])
@@ -1201,8 +1201,8 @@ sessionInfo()
 #> [1] hvtiRpropensity_0.2.4
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6            xfun_0.62               ggplot2_4.0.4          
-#>  [4] hvtiPlotR_2.8.24        htmlwidgets_1.6.4       visNetwork_2.1.4       
+#>  [1] gtable_0.3.6            xfun_0.63               ggplot2_4.0.4          
+#>  [4] hvtiPlotR_2.8.26        htmlwidgets_1.6.4       visNetwork_2.1.4       
 #>  [7] lattice_0.23-1          vctrs_0.7.3             tools_4.6.2            
 #> [10] generics_0.1.4          parallel_4.6.2          tibble_3.3.1           
 #> [13] pkgconfig_2.0.3         Matrix_1.7-6            RColorBrewer_1.1-3     

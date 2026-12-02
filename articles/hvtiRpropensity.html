@@ -63,7 +63,7 @@
       <h1>Introduction to hvtiRpropensity</h1>
 
       <p class="author">John Ehrlinger</p>
-      <p class="date">2026-11-25</p>
+      <p class="date">2026-12-02</p>
 
       <small class="dont-index">Source: <a href="https://github.com/ehrlinger/hvtiRpropensity/blob/main/vignettes/hvtiRpropensity.qmd" class="external-link"><code>vignettes/hvtiRpropensity.qmd</code></a></small>
       <div class="d-none name"><code></code></div>
@@ -157,13 +157,13 @@
 <span><span class="co">#&gt; 4           ef  0.04999120 0.006963766  7.178759 Inf 7.034695e-13  0.03634247</span></span>
 <span><span class="co">#&gt; 5     diabetes -0.32463972 0.158007358 -2.054586 Inf 3.991900e-02 -0.63432845</span></span>
 <span><span class="co">#&gt; 6 hypertension -0.16776550 0.143950649 -1.165438 Inf 2.438419e-01 -0.44990358</span></span>
-<span><span class="co">#&gt;     conf.high odds_ratio pooled</span></span>
-<span><span class="co">#&gt; 1  5.89680179 76.6838145  FALSE</span></span>
-<span><span class="co">#&gt; 2 -0.07503740  0.9107252  FALSE</span></span>
-<span><span class="co">#&gt; 3  0.51166161  1.2629001  FALSE</span></span>
-<span><span class="co">#&gt; 4  0.06363993  1.0512618  FALSE</span></span>
-<span><span class="co">#&gt; 5 -0.01495099  0.7227877  FALSE</span></span>
-<span><span class="co">#&gt; 6  0.11437259  0.8455521  FALSE</span></span>
+<span><span class="co">#&gt;     conf.high odds_ratio odds_ratio_low odds_ratio_high pooled</span></span>
+<span><span class="co">#&gt; 1  5.89680179 76.6838145     16.1606542     363.8718664  FALSE</span></span>
+<span><span class="co">#&gt; 2 -0.07503740  0.9107252      0.8940525       0.9277088  FALSE</span></span>
+<span><span class="co">#&gt; 3  0.51166161  1.2629001      0.9561503       1.6680606  FALSE</span></span>
+<span><span class="co">#&gt; 4  0.06363993  1.0512618      1.0370109       1.0657086  FALSE</span></span>
+<span><span class="co">#&gt; 5 -0.01495099  0.7227877      0.5302915       0.9851602  FALSE</span></span>
+<span><span class="co">#&gt; 6  0.11437259  0.8455521      0.6376896       1.1211698  FALSE</span></span>
 <span><span class="va">outcome_model</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">fit_status</span></span>
 <span><span class="co">#&gt;   imputation converged n_input n_analyzed n_excluded</span></span>
 <span><span class="co">#&gt; 1          1      TRUE    1000       1000          0</span></span></code></pre></div>
@@ -230,13 +230,13 @@
 <span><span class="co">#&gt; 4           ef  0.04999120 0.006963766  7.178759 992.006 1.377630e-12</span></span>
 <span><span class="co">#&gt; 5     diabetes -0.32463972 0.158007358 -2.054586 992.006 4.018051e-02</span></span>
 <span><span class="co">#&gt; 6 hypertension -0.16776550 0.143950649 -1.165438 992.006 2.441221e-01</span></span>
-<span><span class="co">#&gt;      conf.low   conf.high odds_ratio pooled</span></span>
-<span><span class="co">#&gt; 1  2.78053228  5.89884904 76.6838145   TRUE</span></span>
-<span><span class="co">#&gt; 2 -0.11201339 -0.07501482  0.9107252   TRUE</span></span>
-<span><span class="co">#&gt; 3 -0.04518007  0.51200152  1.2629001   TRUE</span></span>
-<span><span class="co">#&gt; 4  0.03632580  0.06365661  1.0512618   TRUE</span></span>
-<span><span class="co">#&gt; 5 -0.63470676 -0.01457268  0.7227877   TRUE</span></span>
-<span><span class="co">#&gt; 6 -0.45024824  0.11471725  0.8455521   TRUE</span></span>
+<span><span class="co">#&gt;      conf.low   conf.high odds_ratio odds_ratio_low odds_ratio_high pooled</span></span>
+<span><span class="co">#&gt; 1  2.78053228  5.89884904 76.6838145     16.1276031     364.6175668   TRUE</span></span>
+<span><span class="co">#&gt; 2 -0.11201339 -0.07501482  0.9107252      0.8940323       0.9277297   TRUE</span></span>
+<span><span class="co">#&gt; 3 -0.04518007  0.51200152  1.2629001      0.9558254       1.6686276   TRUE</span></span>
+<span><span class="co">#&gt; 4  0.03632580  0.06365661  1.0512618      1.0369936       1.0657264   TRUE</span></span>
+<span><span class="co">#&gt; 5 -0.63470676 -0.01457268  0.7227877      0.5300909       0.9855330   TRUE</span></span>
+<span><span class="co">#&gt; 6 -0.45024824  0.11471725  0.8455521      0.6374699       1.1215563   TRUE</span></span>
 <span><span class="va">outcome_model_mi</span><span class="op">$</span><span class="va">tables</span><span class="op">$</span><span class="va">fit_status</span></span>
 <span><span class="co">#&gt;   imputation converged n_input n_analyzed n_excluded</span></span>
 <span><span class="co">#&gt; 1          1      TRUE    1000       1000          0</span></span>
@@ -317,7 +317,7 @@
 <span><span class="co">#&gt;   PS column   : prob_t</span></span>
 <span><span class="co">#&gt;   Weight col  : mt_wt</span></span>
 <span><span class="co">#&gt;   Method      : logistic</span></span>
-<span><span class="co">#&gt;   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status</span></span></code></pre></div>
+<span><span class="co">#&gt;   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, hosmer_lemeshow, hosmer_lemeshow_partition, deciles</span></span></code></pre></div>
 </div>
 <p>The scored dataset can be passed directly to <code><a href="../reference/ps_match.html">ps_match()</a></code> or <code><a href="../reference/ps_weight.html">ps_weight()</a></code>.</p>
 <div class="cell">
@@ -371,7 +371,7 @@
 <span><span class="co">#&gt;   PS column   : prob_t</span></span>
 <span><span class="co">#&gt;   Weight col  : mt_wt</span></span>
 <span><span class="co">#&gt;   Method      : logistic-MI (2 imputations)</span></span>
-<span><span class="co">#&gt;   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status</span></span>
+<span><span class="co">#&gt;   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, hosmer_lemeshow, hosmer_lemeshow_partition, deciles</span></span>
 <span></span>
 <span><span class="co"># Per-patient PS is averaged across imputations, matching PROC SUMMARY mean=</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">obj_mi</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">prob_t</span><span class="op">)</span></span>
@@ -423,7 +423,7 @@
 <span><span class="co">#&gt;   Treatment   : nyha_grp (3 levels: I &lt; II &lt; III)</span></span>
 <span><span class="co">#&gt;   Score cols  : prob_I, prob_II, prob_III</span></span>
 <span><span class="co">#&gt;   Method      : ordinal-logistic</span></span>
-<span><span class="co">#&gt;   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status</span></span>
+<span><span class="co">#&gt;   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3, association, proportional_odds</span></span>
 <span></span>
 <span><span class="co"># One marginal probability column per level</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">obj_ord</span><span class="op">$</span><span class="va">data</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"nyha_grp"</span>,</span>
@@ -461,7 +461,7 @@
 <span><span class="co">#&gt;   Reference   : COS</span></span>
 <span><span class="co">#&gt;   Score cols  : prob_COS, prob_PER, prob_DEV, prob_CE</span></span>
 <span><span class="co">#&gt;   Method      : nominal-logistic</span></span>
-<span><span class="co">#&gt;   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status</span></span>
+<span><span class="co">#&gt;   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3</span></span>
 <span></span>
 <span><span class="co"># One probability column per repair type (analogous to p_cos, p_per, etc.)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">obj_nom</span><span class="op">$</span><span class="va">data</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"rtyp"</span>, <span class="va">obj_nom</span><span class="op">$</span><span class="va">meta</span><span class="op">$</span><span class="va">score_cols</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
@@ -1083,8 +1083,8 @@
 <span><span class="co">#&gt; [1] hvtiRpropensity_0.2.4</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span><span class="co">#&gt;  [1] gtable_0.3.6            xfun_0.62               ggplot2_4.0.4          </span></span>
-<span><span class="co">#&gt;  [4] hvtiPlotR_2.8.24        htmlwidgets_1.6.4       visNetwork_2.1.4       </span></span>
+<span><span class="co">#&gt;  [1] gtable_0.3.6            xfun_0.63               ggplot2_4.0.4          </span></span>
+<span><span class="co">#&gt;  [4] hvtiPlotR_2.8.26        htmlwidgets_1.6.4       visNetwork_2.1.4       </span></span>
 <span><span class="co">#&gt;  [7] lattice_0.23-1          vctrs_0.7.3             tools_4.6.2            </span></span>
 <span><span class="co">#&gt; [10] generics_0.1.4          parallel_4.6.2          tibble_3.3.1           </span></span>
 <span><span class="co">#&gt; [13] pkgconfig_2.0.3         Matrix_1.7-6            RColorBrewer_1.1-3     </span></span>
