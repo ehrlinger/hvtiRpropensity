@@ -252,7 +252,8 @@
 #'     `"logistic-MI"`), `n_imputations`, `n_total`, `n_missing_treatment`.}
 #'   \item{`$tables`}{Named list: `smd` (`variable`, `smd`), `group_counts`,
 #'     and the model tables of [fit_logistic()]: `estimates`, `covariance`,
-#'     `by_imputation` and `fit_status`. `group_counts` has one row per
+#'     `by_imputation`, `fit_status` and the fit tables (see "Fit tables" in
+#'     [fit_logistic()]). `group_counts` has one row per
 #'     treatment level, named as declared, with a logical `treated` flag and
 #'     the count `n`.}
 #'   \item{`$models`}{The fitted [stats::glm()] models, one per imputation,
@@ -561,7 +562,8 @@ print.ps_logistic <- function(x, ...) {
 #'     `n_total`.}
 #'   \item{`$tables`}{Named list: `smd`, `group_counts` (`group`, `n`), and
 #'     the model tables of [fit_logistic()]: `estimates`, `covariance`,
-#'     `by_imputation` and `fit_status`. `smd` has one row per covariate and
+#'     `by_imputation`, `fit_status` and the fit tables (see "Fit tables" in
+#'     [fit_logistic()]). `smd` has one row per covariate and
 #'     pair of levels: `variable`, `level`, `versus`, `smd`.}
 #'   \item{`$models`}{The fitted models, one per imputation, named by
 #'     imputation index: [MASS::polr()] fits, or [stats::glm()] fits for a
@@ -816,7 +818,8 @@ print.ps_ordinal <- function(x, ...) {
 #'     `"nominal-logistic-MI"`), `n_imputations`, `n_total`.}
 #'   \item{`$tables`}{Named list: `smd`, `group_counts` (`group`, `n`), and
 #'     the model tables of [fit_logistic()]: `estimates`, `covariance`,
-#'     `by_imputation` and `fit_status`. `smd` has one row per covariate and
+#'     `by_imputation`, `fit_status` and the fit tables (see "Fit tables" in
+#'     [fit_logistic()]). `smd` has one row per covariate and
 #'     pair of levels: `variable`, `level`, `versus`, `smd`.}
 #'   \item{`$models`}{The fitted [nnet::multinom()] models, one per
 #'     imputation, named by imputation index.}

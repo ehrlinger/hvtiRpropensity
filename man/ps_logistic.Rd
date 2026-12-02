@@ -89,7 +89,8 @@ ATM estimand (average treatment effect among the matched; Li & Greene,
 \code{"logistic-MI"}), \code{n_imputations}, \code{n_total}, \code{n_missing_treatment}.}
 \item{\verb{$tables}}{Named list: \code{smd} (\code{variable}, \code{smd}), \code{group_counts},
 and the model tables of \code{\link[=fit_logistic]{fit_logistic()}}: \code{estimates}, \code{covariance},
-\code{by_imputation} and \code{fit_status}. \code{group_counts} has one row per
+\code{by_imputation}, \code{fit_status} and the fit tables (see "Fit tables" in
+\code{\link[=fit_logistic]{fit_logistic()}}). \code{group_counts} has one row per
 treatment level, named as declared, with a logical \code{treated} flag and
 the count \code{n}.}
 \item{\verb{$models}}{The fitted \code{\link[stats:glm]{stats::glm()}} models, one per imputation,

@@ -19,6 +19,8 @@
   With multiple imputation, every table is reported for each imputation. The
   global and Type 3 tests also add a pooled D1 test (Li, Raghunathan and Rubin
   1991), the test `PROC MIANALYZE` reports with `MULT`.
+* `ps_logistic()`, `ps_nominal()` and `ps_ordinal()` return the same fit
+  tables, since they keep every table of the `fit_logistic()` model they fit.
 * `$tables$estimates` from `fit_logistic()` gains `odds_ratio_low` and
   `odds_ratio_high`, the Wald limits of the odds ratio.
 * `nnet::multinom()` fits inside `fit_logistic()` now keep their model frame,
