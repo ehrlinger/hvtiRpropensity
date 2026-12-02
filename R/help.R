@@ -78,9 +78,9 @@
 #' or later) reads a [ps_match()] or [ps_weight()] object itself: it takes the
 #' `smd_before`/`smd_after` or `smd_unweighted`/`smd_weighted` tables, columns
 #' `variable` and `smd`, and plots the difference in percent. A
-#' [ps_logistic()] or [ps_forest()] object carries one table, `$tables$smd`,
-#' with no before-and-after pair, and `hv_balance()` stops on it; match or
-#' weight first.
+#' [ps_logistic()] or [ps_forest()] object carries one balance table,
+#' `$tables$smd`, with no before-and-after pair, and `hv_balance()` stops on
+#' it; match or weight first.
 #'
 #' The SAS programs this package ports ship with it, in
 #' `system.file("sas-templates", package = "hvtiRpropensity")`.

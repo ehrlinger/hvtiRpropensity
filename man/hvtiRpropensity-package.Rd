@@ -87,9 +87,9 @@ sensitivity function's bounds and sweeps.
 or later) reads a \code{\link[=ps_match]{ps_match()}} or \code{\link[=ps_weight]{ps_weight()}} object itself: it takes the
 \code{smd_before}/\code{smd_after} or \code{smd_unweighted}/\code{smd_weighted} tables, columns
 \code{variable} and \code{smd}, and plots the difference in percent. A
-\code{\link[=ps_logistic]{ps_logistic()}} or \code{\link[=ps_forest]{ps_forest()}} object carries one table, \verb{$tables$smd},
-with no before-and-after pair, and \code{hv_balance()} stops on it; match or
-weight first.
+\code{\link[=ps_logistic]{ps_logistic()}} or \code{\link[=ps_forest]{ps_forest()}} object carries one balance table,
+\verb{$tables$smd}, with no before-and-after pair, and \code{hv_balance()} stops on
+it; match or weight first.
 
 The SAS programs this package ports ship with it, in
 \code{system.file("sas-templates", package = "hvtiRpropensity")}.
