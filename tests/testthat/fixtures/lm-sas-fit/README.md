@@ -30,9 +30,16 @@ name in the program is wrong for this SAS release.
 
 The controlled run on 2026-12-02 (SAS 9.04.01M8P02222023, Linux) is complete
 and clean; `sas-run-summary.txt` records it. Its 21 CSVs are committed here and
-`test_lm_fit_sas_oracle.R` compares every fit table with them. The raw log
-stays outside Git, because its SAS header carries institutional licensing
-metadata; the summary holds its SHA-256.
+`test_lm_fit_sas_oracle.R` compares every table `PROC LOGISTIC` and
+`PROC MIANALYZE` produce with them. The raw log stays outside Git, because its
+SAS header carries institutional licensing metadata; the summary holds its
+SHA-256.
+
+**The `%deciles` table is not in this oracle.** It is the group's macro, not a
+SAS procedure, and this program does not run it. `test_lm_diagnostics.R` checks
+its grouping against the `PROC RANK GROUPS=10 TIES=MEAN` formula and its
+`%CHISQGF` p-value against the macro's t-based formula, both computed in R, so
+neither has yet been compared with SAS output.
 
 The run found two defects in 0.2.5, both fixed since:
 

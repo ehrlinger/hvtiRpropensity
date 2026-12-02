@@ -3,7 +3,8 @@
 ##
 ## The fit tables fit_logistic() adds to $tables, against the independent
 ## SAS 9.4M8 run of fixtures/lm-sas-fit/generate-fit-fixtures.sas on the same
-## synthetic input as the model oracle.
+## synthetic input as the model oracle. $tables$deciles is not covered: it is
+## the group's %deciles macro, which the program does not run.
 ###############################################################################
 
 sas_fit_oracle <- function(file) {

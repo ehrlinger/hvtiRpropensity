@@ -10,5 +10,7 @@
   too large; with three imputations and two slopes it reported 0.43 where SAS
   `PROC MIANALYZE` reports 0.32. The F statistic was right.
 * Both were found by a new SAS oracle for the fit tables, now in the tests,
-  which compares every table `fit_logistic()` added in 0.2.5 with
-  `PROC LOGISTIC` and `PROC MIANALYZE`.
+  which compares the tables `fit_logistic()` added in 0.2.5 with
+  `PROC LOGISTIC` and `PROC MIANALYZE`. The `%deciles` table is the one it
+  does not cover: it comes from the group's macro, and is still checked only
+  against R computations of the macro's formulas.
