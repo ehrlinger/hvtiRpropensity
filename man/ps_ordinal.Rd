@@ -75,7 +75,8 @@ an ordered factor.}
 \code{n_total}.}
 \item{\verb{$tables}}{Named list: \code{smd}, \code{group_counts} (\code{group}, \code{n}), and
 the model tables of \code{\link[=fit_logistic]{fit_logistic()}}: \code{estimates}, \code{covariance},
-\code{by_imputation} and \code{fit_status}. \code{smd} has one row per covariate and
+\code{by_imputation}, \code{fit_status} and the fit tables (see "Fit tables" in
+\code{\link[=fit_logistic]{fit_logistic()}}). \code{smd} has one row per covariate and
 pair of levels: \code{variable}, \code{level}, \code{versus}, \code{smd}.}
 \item{\verb{$models}}{The fitted models, one per imputation, named by
 imputation index: \code{\link[MASS:polr]{MASS::polr()}} fits, or \code{\link[stats:glm]{stats::glm()}} fits for a

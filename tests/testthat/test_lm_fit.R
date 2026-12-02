@@ -30,7 +30,8 @@ test_that("fit_logistic models the declared binary event", {
                c("R", "hvtiRpropensity", "stats"))
   expect_named(
     obj$tables,
-    c("estimates", "covariance", "by_imputation", "fit_status")
+    c("estimates", "covariance", "by_imputation", "fit_status", "fit_statistics", "global_tests", "type3",
+      "association", "hosmer_lemeshow", "hosmer_lemeshow_partition", "deciles")
   )
   expect_equal(
     obj$data$prob,

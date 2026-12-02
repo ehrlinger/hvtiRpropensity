@@ -76,7 +76,8 @@ order, \code{ref_level} first), \code{smd_pairs}, \code{ref_level},
 \code{"nominal-logistic-MI"}), \code{n_imputations}, \code{n_total}.}
 \item{\verb{$tables}}{Named list: \code{smd}, \code{group_counts} (\code{group}, \code{n}), and
 the model tables of \code{\link[=fit_logistic]{fit_logistic()}}: \code{estimates}, \code{covariance},
-\code{by_imputation} and \code{fit_status}. \code{smd} has one row per covariate and
+\code{by_imputation}, \code{fit_status} and the fit tables (see "Fit tables" in
+\code{\link[=fit_logistic]{fit_logistic()}}). \code{smd} has one row per covariate and
 pair of levels: \code{variable}, \code{level}, \code{versus}, \code{smd}.}
 \item{\verb{$models}}{The fitted \code{\link[nnet:multinom]{nnet::multinom()}} models, one per
 imputation, named by imputation index.}

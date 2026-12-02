@@ -25,7 +25,7 @@ exclusions: list(
       object_usage_linter = c(175L, 212L, 419L, 429L, 460L)
     ),
     "R/lm-fit.R" = list(
-      object_usage_linter = c(208L, 217L, 267L)
+      object_usage_linter = c(266L, 275L, 325L, 515L)
     ),
     "R/lm-validate.R" = list(
       object_usage_linter = c(65L, 170L)
@@ -34,7 +34,7 @@ exclusions: list(
       object_usage_linter = 238L
     ),
     "R/ps-score.R" = list(
-      object_usage_linter = c(225L, 272L, 438L, 466L, 632L, 662L)
+      object_usage_linter = c(225L, 273L, 439L, 467L, 634L, 664L)
     ),
     "tests/testthat/test_lm_validate.R" = list(
       object_usage_linter = 13L
