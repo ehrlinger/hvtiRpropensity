@@ -140,7 +140,11 @@ whole pairs: it draws `pair_id` values with replacement, as many as
 there are pairs, and takes both members of each drawn pair, so a pair
 drawn twice enters twice. This keeps the within-pair correlation that a
 row bootstrap ignores. A subset that splits a pair keeps the member it
-contains, which is then resampled alone.
+contains, which is then resampled alone. A 1:k match (`ratio > 1` in
+[`ps_match()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_match.md))
+is analysed with its `match_wt` weights, so each set's controls together
+count as one patient; the bootstrap draws whole sets, and `n` counts
+every matched row.
 
 **Weighted input.** For a
 [`ps_weight()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_weight.md)

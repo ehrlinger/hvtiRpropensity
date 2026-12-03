@@ -2,12 +2,13 @@
 
 Every numeric, logical, factor or character column except those in
 `reserved`, the fixed output columns this package appends (`prob_t`,
-`logit_t`, `mt_wt`, `iptw`, `match`, `pair_id`, `quintile`, `decile`,
-`bs`, `cluster`), and constant columns. A column is constant when its
-non-missing values take at most one value. A factor or character column
-whose non-missing values are all different is an identifier, not a
-covariate, and is left out too. A function that generates columns under
-other names, such as the `prob_<level>` scores of
+`logit_t`, `mt_wt`, `iptw`, `match`, `pair_id`, `match_wt`, `quintile`,
+`decile`, `bs`, `cluster`), and constant columns. A column is constant
+when its non-missing values take at most one value. A factor or
+character column whose non-missing values are all different is an
+identifier, not a covariate, and is left out too. A function that
+generates columns under other names, such as the `prob_<level>` scores
+of
 [`ps_nominal()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_nominal.md),
 passes those exact names in `reserved`.
 

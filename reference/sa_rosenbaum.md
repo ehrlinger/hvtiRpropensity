@@ -138,6 +138,9 @@ tail, with a warning, when the median nonzero difference is negative. A
 direction chosen from the data makes the bounds slightly optimistic, so
 prefer an explicit `alternative` in a pre-specified analysis.
 
+The bounds are for pairs: a match with more than one control in a set,
+as `ps_match(ratio > 1)` builds, is refused.
+
 Column names and the treated level are read from a
 [`ps_match()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_match.md)
 object's metadata. A supplied `treatment_col`, `pair_id_col` or

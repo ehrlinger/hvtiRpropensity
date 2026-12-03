@@ -178,7 +178,10 @@ is accepted. The bootstrap resamples whole pairs: it draws <code>pair_id</code>
 values with replacement, as many as there are pairs, and takes both members
 of each drawn pair, so a pair drawn twice enters twice. This keeps the
 within-pair correlation that a row bootstrap ignores. A subset that splits
-a pair keeps the member it contains, which is then resampled alone.</p>
+a pair keeps the member it contains, which is then resampled alone. A 1:k
+match (<code>ratio &gt; 1</code> in <code><a href="ps_match.html">ps_match()</a></code>) is analysed with its <code>match_wt</code>
+weights, so each set's controls together count as one patient; the
+bootstrap draws whole sets, and <code>n</code> counts every matched row.</p>
 <p><strong>Weighted input.</strong> For a <code><a href="ps_weight.html">ps_weight()</a></code> object, the scheme that matches its
 estimand (<code>"ATE"</code> or <code>"ATT"</code>) uses the
 stored column <code>data$meta$weight_col</code> instead of recomputing weights from the

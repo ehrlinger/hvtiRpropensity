@@ -1,9 +1,10 @@
 # Propensity Score Nearest-Neighbour Matching
 
-Performs 1:1 nearest-neighbour matching without replacement on a
-pre-computed propensity score column. Returns a `ps_match` object whose
-`$data` slot is the **full** original dataset with a `match` column set
-to `1` for matched pairs and `0` for unmatched patients.
+Performs greedy 1:1 or 1:k nearest-neighbour matching without
+replacement on a pre-computed propensity score column. Returns a
+`ps_match` object whose `$data` slot is the **full** original dataset
+with a `match` column set to `1` for matched patients and `0` for
+unmatched patients.
 
 ## Usage
 
@@ -67,17 +68,19 @@ ps_match(
   that varies is used, except identifier-like text columns (every value
   different), `treatment_col`, `score_col`, `id_col`, `match_col` and
   the fixed columns this package appends (`prob_t`, `logit_t`, `mt_wt`,
-  `iptw`, `pair_id`, `quintile`, `decile`, `bs`, `cluster`).
+  `iptw`, `pair_id`, `match_wt`, `quintile`, `decile`, `bs`, `cluster`).
 
 - match_col:
 
   Name of the output match-indicator column appended to `$data`. Default
-  `"match"`. If the column already exists it is overwritten.
+  `"match"`. If the column already exists it is overwritten. It cannot
+  be `"pair_id"`, nor `"match_wt"` when `ratio > 1`.
 
 - ratio:
 
-  Matching ratio (controls : treated). Currently only the number `1`
-  (1:1) is supported. Default `1`.
+  The most controls matched to each treated patient: one whole number,
+  at least `1`. Default `1` (1:1 pairs). Above `1`, controls are taken
+  in rounds and `match_wt` is appended; see 1:k matching above.
 
 - seed:
 
@@ -124,9 +127,12 @@ An object of class `c("ps_match", "ps_data")` with:
 
   The full input data frame with `match_col` and `pair_id` appended.
   `match_col` is `1` for matched patients and `0` otherwise. `pair_id`
-  is an integer identifying which matched pair each patient belongs to
-  (`NA` for unmatched patients). Filter to `match == 1` to obtain the
-  matched subset.
+  is an integer identifying the match set each patient belongs to: a
+  treated patient and its one control, or its controls when `ratio > 1`
+  (`NA` for unmatched patients). When `ratio > 1`, `match_wt` is
+  appended too: `1` for matched treated patients, `1 / m` for a control
+  in a set of `m` controls, `NA` for unmatched patients. Filter to
+  `match == 1` to obtain the matched subset.
 
 - `$meta`:
 
@@ -135,19 +141,35 @@ An object of class `c("ps_match", "ps_data")` with:
   `pair_id_col`, `scale`, `caliper` (the absolute caliper applied, on
   `scale`), `caliper_sd`, `method`, `seed`, `n_total`, `n_excluded`
   (rows with a missing treatment or score), `n_matched` (the number of
-  matched pairs, so the number of matched treated patients) and
-  `n_unmatched` (treated patients left without a match; unmatched
-  controls are not counted).
+  match sets, so the number of matched treated patients), `n_unmatched`
+  (treated patients left without a match; unmatched controls are not
+  counted), `ratio`, `weight_col` (`"match_wt"`, or `NA` when
+  `ratio = 1`) and `n_short` (treated patients matched to fewer than
+  `ratio` controls; `0` when `ratio = 1`).
 
 - `$tables`:
 
-  Named list: `smd_before`, `smd_after` (`variable`, `smd`),
-  `group_counts_before`, `group_counts_after` (`group`, `treated`, `n`).
+  Named list: `smd_before`, `smd_after` (`variable`, `smd`; weighted by
+  `match_wt` when `ratio > 1`), `group_counts_before`,
+  `group_counts_after` (`group`, `treated`, `n`, counting rows, so
+  controls can outnumber treated when `ratio > 1`), and, when
+  `ratio > 1`, `set_sizes` (`n_controls` from 1 to `ratio`, `n_sets`).
   Group tables name each group by its value in `treatment_col` (`0`/`1`,
   `FALSE`/`TRUE`, or the two values when `treated_level` is given) and
   carry a logical `treated` column.
 
 ## Details
+
+**1:k matching.** With `ratio = k`, controls are taken in rounds: every
+treated patient, in the random order set by `seed`, takes its nearest
+eligible control, then each takes a second in the same order, and so on
+to `k`, as the SAS greedy macros do. A treated patient that finds fewer
+than `k` controls inside the caliper keeps the ones it found
+(`$meta$n_short` counts them), so match sets can differ in size. The
+matched sample is then analysed with the weight `match_wt`: `1` for a
+treated patient and `1 / m` for each of the `m` controls in its set, so
+each set's controls together count as one patient. `smd_after` uses that
+weight.
 
 **Estimand.** Every treated patient looks for a control, so the matched
 sample targets the average treatment effect on the treated (ATT). A
@@ -155,16 +177,19 @@ treated patient who finds no control within the caliper, or none at all
 once the controls run out, is dropped, and the estimand shifts to the
 treated patients who could be matched, in practice those inside common
 support. `$meta$n_unmatched` counts them; when it is not zero, say which
-population the estimate describes.
+population the estimate describes. With `ratio > 1`, a set short of `k`
+controls keeps its treated patient, so it does not move the estimand,
+provided the analysis uses `match_wt`.
 
 **Ties.** Treated patients are visited in a random order set by `seed`.
 When two or more remaining controls are equally close to a treated
 patient (within `1e-12` on the score scale), the one with the smallest
 `id_col` value is taken, so the choice does not depend on the row order
-of the controls. The random visiting order is drawn over the treated
-rows as they stand, so reordering the treated rows can change the pairs
-for one `seed`. Only controls within the caliper are candidates, so a
-tie is broken among eligible controls.
+of the controls. The same rule applies in every round of a 1:k match.
+The random visiting order is drawn once over the treated rows as they
+stand, so reordering the treated rows can change the pairs for one
+`seed`. Only controls within the caliper are candidates, so a tie is
+broken among eligible controls.
 
 The `$tables` slot contains standardised mean difference (SMD) tables
 before and after matching, and group counts.
@@ -271,4 +296,21 @@ obj_logit <- ps_match(dta, treatment_col = "tavr", score_col = "logit_t",
                       scale = "logit", caliper_sd = 0.2)
 obj_logit$meta$caliper
 #> [1] 0.2170102
+
+# 6. Up to two controls per treated patient, in rounds
+few <- dta[dta$tavr == 0L | dta$id %% 2L == 0L, ]
+obj_k <- ps_match(few, treatment_col = "tavr", ratio = 2, seed = 1)
+obj_k$tables$set_sizes
+#>   n_controls n_sets
+#> 1          1      0
+#> 2          2    100
+sets <- obj_k$data[obj_k$data$match == 1L, c("id", "tavr", "pair_id", "match_wt")]
+head(sets[order(sets$pair_id), ])
+#>      id tavr pair_id match_wt
+#> 88   88    0       1      0.5
+#> 136 136    0       1      0.5
+#> 336 336    1       1      1.0
+#> 144 144    0       2      0.5
+#> 146 146    0       2      0.5
+#> 278 278    1       2      1.0
 ```

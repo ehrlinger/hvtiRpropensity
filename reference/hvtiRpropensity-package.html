@@ -28,7 +28,7 @@ cohort without refitting.
 
 
 Step 2: balance and use scores:
-ps_match(): 1:1 nearest-neighbour matching on a pre-computed score,
+ps_match(): 1:1 or 1:k nearest-neighbour matching on a pre-computed score,
 on the probability or the logit scale. scale = &quot;logit&quot;, caliper_sd = 0.2
 is the Austin (2011) caliper. Returns a pair_id column in $data for
 use with sa_rosenbaum() and ps_rmst().
@@ -105,7 +105,7 @@ cohort without refitting.
 
 
 Step 2: balance and use scores:
-ps_match(): 1:1 nearest-neighbour matching on a pre-computed score,
+ps_match(): 1:1 or 1:k nearest-neighbour matching on a pre-computed score,
 on the probability or the logit scale. scale = &quot;logit&quot;, caliper_sd = 0.2
 is the Austin (2011) caliper. Returns a pair_id column in $data for
 use with sa_rosenbaum() and ps_rmst().
@@ -218,7 +218,7 @@ freedom, matching <code>mice::pool()</code>.</p></li>
 <li><p><code><a href="fit_linear.html">fit_linear()</a></code>: linear outcome-model bundle, with Rubin pooling.</p></li>
 <li><p><code><a href="validate_logistic.html">validate_logistic()</a></code>: applies a saved binary bundle to a validation
 cohort without refitting.</p></li>
-</ul><p><strong>Step 2: balance and use scores</strong>:</p><ul><li><p><code><a href="ps_match.html">ps_match()</a></code>: 1:1 nearest-neighbour matching on a pre-computed score,
+</ul><p><strong>Step 2: balance and use scores</strong>:</p><ul><li><p><code><a href="ps_match.html">ps_match()</a></code>: 1:1 or 1:k nearest-neighbour matching on a pre-computed score,
 on the probability or the logit scale. <code>scale = "logit", caliper_sd = 0.2</code>
 is the Austin (2011) caliper. Returns a <code>pair_id</code> column in <code>$data</code> for
 use with <code><a href="sa_rosenbaum.html">sa_rosenbaum()</a></code> and <code><a href="ps_rmst.html">ps_rmst()</a></code>.</p></li>

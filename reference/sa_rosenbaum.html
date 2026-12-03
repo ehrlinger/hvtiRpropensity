@@ -178,6 +178,8 @@ and picks the direction from the data: it tests the lower tail, with a
 warning, when the median nonzero difference is negative. A direction
 chosen from the data makes the bounds slightly optimistic, so prefer an
 explicit <code>alternative</code> in a pre-specified analysis.</p>
+<p>The bounds are for pairs: a match with more than one control in a set, as
+<code>ps_match(ratio &gt; 1)</code> builds, is refused.</p>
 <p>Column names and the treated level are read from a <code><a href="ps_match.html">ps_match()</a></code> object's
 metadata. A supplied <code>treatment_col</code>, <code>pair_id_col</code> or <code>treated_level</code>
 must agree with that metadata; a conflict aborts.</p>
