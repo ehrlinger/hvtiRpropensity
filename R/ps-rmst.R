@@ -55,7 +55,10 @@
 #' values with replacement, as many as there are pairs, and takes both members
 #' of each drawn pair, so a pair drawn twice enters twice. This keeps the
 #' within-pair correlation that a row bootstrap ignores. A subset that splits
-#' a pair keeps the member it contains, which is then resampled alone.
+#' a pair keeps the member it contains, which is then resampled alone. A 1:k
+#' match (`ratio > 1` in [ps_match()]) is analysed with its `match_wt`
+#' weights, so each set's controls together count as one patient; the
+#' bootstrap draws whole sets, and `n` counts every matched row.
 #'
 #' **Weighted input.** For a [ps_weight()] object, the scheme that matches its
 #' estimand (`"ATE"` or `"ATT"`) uses the
@@ -172,6 +175,9 @@ ps_rmst <- function(data, time_col, event_col, tau,
     stored_type <- unname(c(ATE = "ATE", ATT = "ATT")[x$meta$estimand])
     if (is.na(stored_type) || !stored_type %in% weights) stored_type <- NA_character_
   }
+  # A 1:k match is analysed with its matched-set weight, so a control counts 1 / (controls in its set).
+  set_weight <- if (matched) rlang::`%||%`(x$meta$weight_col, NA_character_) else NA_character_
+  set_w <- if (!is.na(set_weight)) d[[set_weight]]
   in_match <- if (matched) d[[x$meta$match_col]] %in% 1L else rep(TRUE, nrow(d))
   pair <- if (matched) d[[x$meta$pair_id_col]] else NULL
 
@@ -186,6 +192,7 @@ ps_rmst <- function(data, time_col, event_col, tau,
   }
   # Weights for rows `idx`: the stored ps_weight column for its own scheme, else from the score.
   wts_rows <- function(idx, type, sc = score) {
+    if (!is.null(set_w)) return(set_w[idx])
     if (identical(type, stored_type)) stored_w[idx] else wts(sc[idx], arm[idx], type)
   }
   for (type in weights) d[[paste0("w_", tolower(type))]] <- wts_rows(seq_len(nrow(d)), type)

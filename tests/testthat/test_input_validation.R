@@ -44,7 +44,7 @@ test_that("ps_weight() names an NA trim", {
   expect_error(ps_weight(dta, trim = NA), "`trim`")
 })
 
-# ---- ps_match(): ratio must be the number 1 ---------------------------------
+# ---- ps_match(): ratio must be one whole number of at least 1 -------------
 
 test_that("ps_match() refuses a non-integer, character, NA or vector ratio", {
   expect_error(ps_match(dta, ratio = 1.5), "ratio = 1.5")

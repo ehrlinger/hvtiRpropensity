@@ -136,8 +136,8 @@ test_that("ps_match() errors on invalid caliper", {
   expect_error(ps_match(dta, caliper = "a"))
 })
 
-test_that("ps_match() errors when ratio != 1", {
-  expect_error(ps_match(dta, ratio = 2))
+test_that("ps_match() errors when ratio is not a whole number of at least 1", {
+  expect_error(ps_match(dta, ratio = 0), "`ratio` must be one whole number")
 })
 
 test_that("group count tables name groups by their treatment value", {

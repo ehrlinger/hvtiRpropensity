@@ -180,8 +180,8 @@
 #'
 #' Every numeric, logical, factor or character column except those in
 #' `reserved`, the fixed output columns this package appends (`prob_t`,
-#' `logit_t`, `mt_wt`, `iptw`, `match`, `pair_id`, `quintile`, `decile`, `bs`,
-#' `cluster`), and constant columns. A column is constant when its non-missing
+#' `logit_t`, `mt_wt`, `iptw`, `match`, `pair_id`, `match_wt`, `quintile`,
+#' `decile`, `bs`, `cluster`), and constant columns. A column is constant when its non-missing
 #' values take at most one value. A factor or character column whose
 #' non-missing values are all different is an identifier, not a covariate, and
 #' is left out too. A function that generates columns under other names, such
@@ -200,7 +200,8 @@
 #' @return A character vector of column names.
 #' @keywords internal
 .default_covariates <- function(data, reserved = character(), keep = character()) {
-  outputs <- c("prob_t", "logit_t", "mt_wt", "iptw", "match", "pair_id", "quintile", "decile", "bs", "cluster")
+  outputs <- c("prob_t", "logit_t", "mt_wt", "iptw", "match", "pair_id", "match_wt", "quintile", "decile", "bs",
+               "cluster")
   usable <- vapply(data, function(x) is.numeric(x) || is.logical(x) || is.factor(x) || is.character(x),
                    logical(1L))
   cols <- setdiff(names(data)[usable], reserved)

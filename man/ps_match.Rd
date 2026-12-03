@@ -51,15 +51,18 @@ Gaussian one.  If \code{NULL} (default), every numeric, logical, factor or
 character column that varies is used, except identifier-like text columns
 (every value different), \code{treatment_col}, \code{score_col}, \code{id_col},
 \code{match_col} and the fixed columns this package appends (\code{prob_t},
-\code{logit_t}, \code{mt_wt}, \code{iptw}, \code{pair_id}, \code{quintile}, \code{decile}, \code{bs},
-\code{cluster}).}
+\code{logit_t}, \code{mt_wt}, \code{iptw}, \code{pair_id}, \code{match_wt}, \code{quintile}, \code{decile},
+\code{bs}, \code{cluster}).}
 
 \item{match_col}{Name of the output match-indicator column appended
 to \verb{$data}.  Default \code{"match"}.  If the column already exists it is
-overwritten.}
+overwritten.  It cannot be \code{"pair_id"}, nor \code{"match_wt"} when
+\code{ratio > 1}.}
 
-\item{ratio}{Matching ratio (controls : treated).  Currently
-only the number \code{1} (1:1) is supported.  Default \code{1}.}
+\item{ratio}{The most controls matched to each treated patient:
+one whole number, at least \code{1}.  Default \code{1} (1:1 pairs).  Above \code{1},
+controls are taken in rounds and \code{match_wt} is appended; see 1:k
+matching above.}
 
 \item{seed}{Seed for the random shuffling of treated-patient
 order that reduces order-dependence. \code{NULL} (default) or one whole number. With a
@@ -94,45 +97,66 @@ An object of class \code{c("ps_match", "ps_data")} with:
 \describe{
 \item{\verb{$data}}{The full input data frame with \code{match_col} and \code{pair_id}
 appended.  \code{match_col} is \code{1} for matched patients and \code{0} otherwise.
-\code{pair_id} is an integer identifying which matched pair each patient
-belongs to (\code{NA} for unmatched patients).  Filter to \code{match == 1} to
-obtain the matched subset.}
+\code{pair_id} is an integer identifying the match set each patient belongs
+to: a treated patient and its one control, or its controls when
+\code{ratio > 1} (\code{NA} for unmatched patients).  When \code{ratio > 1},
+\code{match_wt} is appended too: \code{1} for matched treated patients, \code{1 / m}
+for a control in a set of \code{m} controls, \code{NA} for unmatched patients.
+Filter to \code{match == 1} to obtain the matched subset.}
 \item{\verb{$meta}}{Named list: \code{treatment_col}, \code{treated_level} (the value of
 \code{treatment_col} taken as treated), \code{score_col}, \code{id_col}, \code{match_col},
 \code{pair_id_col}, \code{scale}, \code{caliper} (the absolute caliper applied, on
 \code{scale}), \code{caliper_sd}, \code{method}, \code{seed}, \code{n_total}, \code{n_excluded} (rows
-with a missing treatment or score), \code{n_matched} (the number of matched
-pairs, so the number of matched treated patients) and \code{n_unmatched}
+with a missing treatment or score), \code{n_matched} (the number of match
+sets, so the number of matched treated patients), \code{n_unmatched}
 (treated patients left without a match; unmatched controls are not
-counted).}
+counted), \code{ratio}, \code{weight_col} (\code{"match_wt"}, or \code{NA} when
+\code{ratio = 1}) and \code{n_short} (treated patients matched to fewer than
+\code{ratio} controls; \code{0} when \code{ratio = 1}).}
 \item{\verb{$tables}}{Named list: \code{smd_before}, \code{smd_after} (\code{variable},
-\code{smd}), \code{group_counts_before}, \code{group_counts_after} (\code{group},
-\code{treated}, \code{n}). Group tables name each group by its value in
-\code{treatment_col} (\code{0}/\code{1}, \code{FALSE}/\code{TRUE}, or the two values when
-\code{treated_level} is given) and carry a logical \code{treated} column.}
+\code{smd}; weighted by \code{match_wt} when \code{ratio > 1}), \code{group_counts_before},
+\code{group_counts_after} (\code{group}, \code{treated}, \code{n}, counting rows, so
+controls can outnumber treated when \code{ratio > 1}), and, when
+\code{ratio > 1}, \code{set_sizes} (\code{n_controls} from 1 to \code{ratio}, \code{n_sets}).
+Group tables name each group by its value in \code{treatment_col} (\code{0}/\code{1},
+\code{FALSE}/\code{TRUE}, or the two values when \code{treated_level} is given) and
+carry a logical \code{treated} column.}
 }
 }
 \description{
-Performs 1:1 nearest-neighbour matching without replacement on a
-pre-computed propensity score column.  Returns a \code{ps_match} object whose
-\verb{$data} slot is the \strong{full} original dataset with a \code{match} column set to
-\code{1} for matched pairs and \code{0} for unmatched patients.
+Performs greedy 1:1 or 1:k nearest-neighbour matching without replacement
+on a pre-computed propensity score column.  Returns a \code{ps_match} object
+whose \verb{$data} slot is the \strong{full} original dataset with a \code{match} column
+set to \code{1} for matched patients and \code{0} for unmatched patients.
 }
 \details{
+\strong{1:k matching.} With \code{ratio = k}, controls are taken in rounds: every
+treated patient, in the random order set by \code{seed}, takes its nearest
+eligible control, then each takes a second in the same order, and so on to
+\code{k}, as the SAS greedy macros do. A treated patient that finds fewer than
+\code{k} controls inside the caliper keeps the ones it found (\verb{$meta$n_short}
+counts them), so match sets can differ in size. The matched sample is then
+analysed with the weight \code{match_wt}: \code{1} for a treated patient and
+\code{1 / m} for each of the \code{m} controls in its set, so each set's controls
+together count as one patient. \code{smd_after} uses that weight.
+
 \strong{Estimand.} Every treated patient looks for a control, so the matched
 sample targets the average treatment effect on the treated (ATT). A treated
 patient who finds no control within the caliper, or none at all once the
 controls run out, is dropped, and the estimand shifts to the treated
 patients who could be matched, in practice those inside common support.
 \verb{$meta$n_unmatched} counts them; when it is not zero, say which population
-the estimate describes.
+the estimate describes. With \code{ratio > 1}, a set short of \code{k} controls keeps
+its treated patient, so it does not move the estimand, provided the
+analysis uses \code{match_wt}.
 
 \strong{Ties.} Treated patients are visited in a random order set by \code{seed}.
 When two or more remaining controls are equally close to a treated patient
 (within \code{1e-12} on the score scale), the one with the smallest \code{id_col}
 value is taken, so the choice does not depend on the row order of the
-controls. The random visiting order is drawn over the treated rows as they
-stand, so reordering the treated rows can change the pairs for one \code{seed}.
+controls. The same rule applies in every round of a 1:k match. The random
+visiting order is drawn once over the treated rows as they stand, so
+reordering the treated rows can change the pairs for one \code{seed}.
 Only controls within the caliper are candidates, so a tie is broken among
 eligible controls.
 
@@ -169,6 +193,13 @@ dta$logit_t <- stats::qlogis(dta$prob_t)
 obj_logit <- ps_match(dta, treatment_col = "tavr", score_col = "logit_t",
                       scale = "logit", caliper_sd = 0.2)
 obj_logit$meta$caliper
+
+# 6. Up to two controls per treated patient, in rounds
+few <- dta[dta$tavr == 0L | dta$id \%\% 2L == 0L, ]
+obj_k <- ps_match(few, treatment_col = "tavr", ratio = 2, seed = 1)
+obj_k$tables$set_sizes
+sets <- obj_k$data[obj_k$data$match == 1L, c("id", "tavr", "pair_id", "match_wt")]
+head(sets[order(sets$pair_id), ])
 
 }
 \references{
