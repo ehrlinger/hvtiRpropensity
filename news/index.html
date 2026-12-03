@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hvtiRpropensity</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,17 @@
       <small>Source: <a href="https://github.com/ehrlinger/hvtiRpropensity/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.7" id="hvtirpropensity-027">hvtiRpropensity 0.2.7<a class="anchor" aria-label="anchor" href="#hvtirpropensity-027"></a></h2>
+<ul><li>
+<code><a href="../reference/ps_match.html">ps_match()</a></code> now matches up to <code>ratio</code> controls to each treated patient; until now any <code>ratio</code> other than 1 was refused. Controls are taken in rounds, as the SAS greedy macros do: every treated patient, in the seeded random order, takes its nearest control inside the caliper before any takes a second. A treated patient that finds fewer than <code>ratio</code> controls keeps the ones it found, and <code>$meta$n_short</code> counts them. <code>pair_id</code> now names a match set, and a new <code>match_wt</code> column weights the matched sample, 1 for treated patients and 1/m for each of the m controls in a set. <code>smd_after</code> uses that weight, and <code>$tables$set_sizes</code> shows how many sets got each number of controls. <code>ratio = 1</code> output is unchanged.</li>
+<li>
+<code><a href="../reference/ps_rmst.html">ps_rmst()</a></code> weights the Kaplan-Meier curves of a 1:k match by <code>match_wt</code>. <code><a href="../reference/sa_rosenbaum.html">sa_rosenbaum()</a></code> refuses one, because its bounds are for pairs.</li>
+<li>
+<code>match_wt</code> joins the fixed columns this package appends, so no function picks it as a default covariate.</li>
+<li>
+<code><a href="../reference/ps_match.html">ps_match()</a></code> refuses <code>match_col = "pair_id"</code>, which put the match-set id over the match flag and left no match indicator; at <code>ratio = 1</code> this was so before this release too. With <code>ratio &gt; 1</code> it refuses <code>match_col = "match_wt"</code> for the same reason.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.6" id="hvtirpropensity-026">hvtiRpropensity 0.2.6<a class="anchor" aria-label="anchor" href="#hvtirpropensity-026"></a></h2>
 <ul><li>
