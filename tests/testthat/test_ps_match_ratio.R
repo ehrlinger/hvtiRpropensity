@@ -31,7 +31,11 @@ ctrl_ids <- function(obj, treated_id) {
 
 # ---- ratio = 1 is unchanged ------------------------------------------------
 
-test_that("ratio = 1 output is identical to 0.2.6", {
+# The fixture was saved by 0.2.6 on macOS, and on that machine this branch's output is identical() to it.
+# sample_ps_data() draws age, ef and prob_t through libm functions whose last bits differ across platforms,
+# so elsewhere the inputs, and the caliper computed from them, differ in the 16th digit. The matching
+# decisions must not: match and pair_id are compared exactly, the doubles to testthat's tolerance.
+test_that("ratio = 1 output matches 0.2.6: the same pairs, the same diagnostics", {
   fx <- readRDS(test_path("fixtures", "ps-match", "ratio1-main-0.2.6.rds"))
   dta <- sample_ps_data(n = 200, seed = 42)
   dta$logit_t <- stats::qlogis(dta$prob_t)
@@ -39,10 +43,13 @@ test_that("ratio = 1 output is identical to 0.2.6", {
               logit_sd = list(seed = 11, score_col = "logit_t", scale = "logit", caliper_sd = 0.2))
   for (nm in names(cfg)) {
     o <- do.call(ps_match, c(list(dta, treatment_col = "tavr"), cfg[[nm]]))
-    expect_identical(o$data, fx[[nm]]$data, label = nm)
-    expect_identical(o$tables, fx[[nm]]$tables, label = nm)
+    expect_identical(o$data$match, fx[[nm]]$data$match, label = nm)
+    expect_identical(o$data$pair_id, fx[[nm]]$data$pair_id, label = nm)
+    expect_identical(names(o$data), names(fx[[nm]]$data), label = nm)
+    expect_equal(o$data, fx[[nm]]$data, label = nm)
+    expect_equal(o$tables, fx[[nm]]$tables, label = nm)
     kept <- setdiff(names(fx[[nm]]$meta), "provenance")  # provenance carries a timestamp
-    expect_identical(o$meta[kept], fx[[nm]]$meta[kept], label = nm)
+    expect_equal(o$meta[kept], fx[[nm]]$meta[kept], label = nm)
     expect_identical(o$meta$ratio, 1L)
   }
 })
