@@ -150,6 +150,14 @@ test_that("a match_col named match_wt is refused when ratio > 1", {
   expect_no_error(ps_match(toy, "trt", score_col = "ps", ratio = 1, match_col = "match_wt"))
 })
 
+test_that("a match_col named pair_id is refused at any ratio", {
+  # The match-set id would overwrite the match flag written under the same name.
+  for (k in 1:2) {
+    expect_error(ps_match(toy, "trt", score_col = "ps", ratio = k, match_col = "pair_id"),
+                 "`match_col` cannot be \"pair_id\"", fixed = TRUE)
+  }
+})
+
 # ---- Downstream ------------------------------------------------------------
 
 test_that("sa_rosenbaum() refuses match sets with more than one control", {

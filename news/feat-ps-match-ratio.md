@@ -12,5 +12,7 @@
   `sa_rosenbaum()` refuses one, because its bounds are for pairs.
 * `match_wt` joins the fixed columns this package appends, so no function
   picks it as a default covariate.
-* With `ratio > 1`, `ps_match()` refuses `match_col = "match_wt"`, which would
-  put the weight over the match flag.
+* `ps_match()` refuses `match_col = "pair_id"`, which put the match-set id over
+  the match flag and left no match indicator; at `ratio = 1` this was so before
+  this release too. With `ratio > 1` it refuses `match_col = "match_wt"` for the
+  same reason.

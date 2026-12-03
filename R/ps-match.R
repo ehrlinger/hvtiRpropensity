@@ -90,7 +90,8 @@
 #'   `bs`, `cluster`).
 #' @param match_col      Name of the output match-indicator column appended
 #'   to `$data`.  Default `"match"`.  If the column already exists it is
-#'   overwritten.  It cannot be `"match_wt"` when `ratio > 1`.
+#'   overwritten.  It cannot be `"pair_id"`, nor `"match_wt"` when
+#'   `ratio > 1`.
 #' @param ratio          The most controls matched to each treated patient:
 #'   one whole number, at least `1`.  Default `1` (1:1 pairs).  Above `1`,
 #'   controls are taken in rounds and `match_wt` is appended; see 1:k
@@ -266,6 +267,12 @@ ps_match <- function(data,
     )
   }
   ratio <- as.integer(ratio)
+  if (identical(match_col, "pair_id")) {
+    stop(
+      "ps_match(): `match_col` cannot be \"pair_id\": the match-set id is written there.",
+      call. = FALSE
+    )
+  }
   if (ratio > 1L && identical(match_col, "match_wt")) {
     stop(
       "ps_match(): `match_col` cannot be \"match_wt\" when `ratio > 1`: the matched-set weight is written there.",
