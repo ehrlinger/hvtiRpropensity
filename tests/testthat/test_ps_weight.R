@@ -91,6 +91,22 @@ test_that("a boundary score under the ATM is reported by patient and not left as
   expect_error(ps_weight(d, estimand = "ATM"), paste0("`id` ", d$id[trt], "\\. Remove those patients"))
 })
 
+test_that("an ATM boundary score stops before trimming, whether its weight is 0/0 or 0 (#138 review)", {
+  d <- sample_ps_data(n = 60, seed = 2)
+  trt <- which(d$tavr == 1L)
+  ctl <- which(d$tavr == 0L)
+  # 0/0: a treated patient scored 0. A finite 0: a treated patient scored 1, or a control scored 0.
+  for (set in list(c(trt[1], 0), c(trt[1], 1), c(ctl[1], 0))) {
+    x <- d
+    x$prob_t[set[1]] <- set[2]
+    for (tr in list(NULL, 0.2)) {
+      expect_error(ps_weight(x, estimand = "ATM", trim = tr),
+                   paste0("`id` ", x$id[set[1]], "\\. Remove those patients"),
+                   info = paste("score", set[2], "trim", format(tr)))
+    }
+  }
+})
+
 # ---- Stabilisation ----------------------------------------------------------
 
 test_that("stabilising the weights does not change the weighted SMDs", {

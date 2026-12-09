@@ -209,25 +209,13 @@ ps_weight <- function(data,
     w     <- w * stab
   }
 
-  # ---- Winsorise (trim) ---------------------------------------------------
-  # Only the reweighted arm is trimmed for the ATT and ATC; see .trim_weights().
-  if (!is.null(trim)) w <- .trim_weights(w, trt, estimand, trim)
-  if (any(is.infinite(w))) {
-    stop(errorCondition(
-      sprintf(paste0("ps_weight(): %d weight(s) are infinite because `%s` is exactly 0 or 1 for a patient in the arm ",
-                     "that divides by it. Set `trim` to winsorise them, or remove those patients."),
-              sum(is.infinite(w)), score_col),
-      class = "hvtiRpropensity_weight",
-      call = NULL
-    ))
-  }
-  # A score of exactly 0 or 1 gives a zero weight, or 0/0 for the ATM.
-  zero <- which(kept & (is.nan(w) | w == 0))
-  if (length(zero) > 0L) {
+  # A patient whose score gives a weight of 0, or the ATM's 0/0, stops the call, named.
+  stop_zero <- function(zero) {
+    if (length(zero) == 0L) return(invisible(NULL))
     who <- if (id_col %in% names(data)) paste0("`", id_col, "` ", paste(utils::head(data[[id_col]][zero], 10L),
                                                                        collapse = ", "))
            else paste("row", paste(utils::head(zero, 10L), collapse = ", "))
-    # Trimming cannot repair the ATM's 0/0, which has no value to winsorise.
+    # Trimming cannot give a matching weight to a patient with no overlap at all.
     fix <- if (estimand == "ATM") "Remove those patients." else
       "Set `trim` to winsorise them, or remove those patients."
     stop(errorCondition(
@@ -241,6 +229,23 @@ ps_weight <- function(data,
       call = NULL
     ))
   }
+  # Under the ATM a score of exactly 0 or 1 is a patient no match could keep, weighted 0 or 0/0. It is checked
+  # before trimming, which would lift a weight of 0 above zero and so weight that patient after all.
+  if (estimand == "ATM") stop_zero(which(kept & (ps == 0 | ps == 1)))
+
+  # ---- Winsorise (trim) ---------------------------------------------------
+  # Only the reweighted arm is trimmed for the ATT and ATC; see .trim_weights().
+  if (!is.null(trim)) w <- .trim_weights(w, trt, estimand, trim)
+  if (any(is.infinite(w))) {
+    stop(errorCondition(
+      sprintf(paste0("ps_weight(): %d weight(s) are infinite because `%s` is exactly 0 or 1 for a patient in the arm ",
+                     "that divides by it. Set `trim` to winsorise them, or remove those patients."),
+              sum(is.infinite(w)), score_col),
+      class = "hvtiRpropensity_weight",
+      call = NULL
+    ))
+  }
+  stop_zero(which(kept & w == 0))
 
   # ---- Build output data frame -------------------------------------------
   out              <- data
