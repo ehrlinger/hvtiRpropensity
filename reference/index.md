@@ -70,7 +70,7 @@ inverse-probability-of-treatment weighting.
 - [`ps_match()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_match.md)
   : Propensity Score Nearest-Neighbour Matching
 - [`ps_weight()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_weight.md)
-  : Inverse-Probability-of-Treatment Weighting (IPTW)
+  : Propensity-Score Weighting: IPTW, Matching and Overlap Weights
 
 ## Balance Diagnostics
 

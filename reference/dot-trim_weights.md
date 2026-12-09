@@ -25,7 +25,7 @@ both arms, as Lee, Lessler and Stuart (2011) do.
 
 - estimand:
 
-  One of `"ATE"`, `"ATT"`, `"ATC"`.
+  One of `"ATE"`, `"ATT"`, `"ATC"`, `"ATM"`, `"ATO"`.
 
 - trim:
 

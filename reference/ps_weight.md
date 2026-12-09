@@ -1,16 +1,17 @@
-# Inverse-Probability-of-Treatment Weighting (IPTW)
+# Propensity-Score Weighting: IPTW, Matching and Overlap Weights
 
-Computes IPTW weights from a pre-computed propensity score column and
-appends them to the dataset. `estimand` picks the target: the average
-treatment effect in the whole sample (ATE, the default), in the treated
-(ATT) or in the controls (ATC). For the matched population (ATM), use
-the `mt_wt` column from
+Computes weights from a pre-computed propensity score column and appends
+them to the dataset. `estimand` picks the target: the average treatment
+effect in the whole sample (ATE, the default), in the treated (ATT), in
+the controls (ATC), in the population a 1:1 match would keep (ATM, the
+Li-Greene matching weight), or in the overlap population (ATO). The ATM
+weight equals the `mt_wt` column
 [`ps_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_logistic.md)
-or
+and
 [`ps_forest()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_forest.md)
-instead. Returns a `ps_weight` object whose `$tables` slot contains SMD
-tables (unweighted and weighted) and effective-N diagnostics. Its
-`$data` feeds
+append, so a weighted analysis can take either. Returns a `ps_weight`
+object whose `$tables` slot contains SMD tables (unweighted and
+weighted) and effective-N diagnostics. Its `$data` feeds
 [`hvtiPlotR::hv_mirror_hist()`](https://ehrlinger.github.io/hvtiPlotR/reference/hv_mirror_hist.html)
 in weighted mode, and
 [`hvtiPlotR::hv_balance()`](https://ehrlinger.github.io/hvtiPlotR/reference/hv_balance.html)
@@ -23,7 +24,7 @@ ps_weight(
   data,
   treatment_col,
   score_col = "prob_t",
-  estimand = c("ATE", "ATT", "ATC"),
+  estimand = c("ATE", "ATT", "ATC", "ATM", "ATO"),
   stabilise = TRUE,
   trim = NULL,
   covariate_cols = NULL,
@@ -65,6 +66,15 @@ ps_weight(
   - `"ATC"`: average treatment effect on the controls. Treated weights =
     `(1-ps)/ps`; control weights = `1`.
 
+  - `"ATM"`: average treatment effect among the matched (Li and Greene
+    2013), the matching weight of the SAS templates' `mt_wt`. Treated
+    weights = `min(ps, 1-ps)/ps`; control weights =
+    `min(ps, 1-ps)/(1-ps)`. Every weight is at most 1.
+
+  - `"ATO"`: average treatment effect in the overlap population (Li,
+    Morgan and Zaslavsky 2018). Treated weights = `1-ps`; control
+    weights = `ps`. Every weight is at most 1.
+
 - stabilise:
 
   Logical. If `TRUE` (default) and `estimand = "ATE"`, each weight is
@@ -80,10 +90,11 @@ ps_weight(
   (`trim`, `1 - trim`) quantile range are winsorised, within the arm
   that is reweighted. For `"ATT"` only the control weights are trimmed,
   at quantiles of the control weights, and every treated weight stays
-  exactly 1; `"ATC"` is the mirror image. For `"ATE"` both arms are
-  reweighted, so the quantiles are taken over all weights pooled across
-  both arms (Lee, Lessler and Stuart, 2011). Default `NULL` (no
-  trimming).
+  exactly 1; `"ATC"` is the mirror image. For `"ATE"`, `"ATM"` and
+  `"ATO"` both arms are reweighted, so the quantiles are taken over all
+  weights pooled across both arms (Lee, Lessler and Stuart, 2011).
+  Matching and overlap weights are bounded by 1 and seldom need it.
+  Default `NULL` (no trimming).
 
 - covariate_cols:
 
@@ -132,8 +143,9 @@ An object of class `c("ps_weight", "ps_data")` with:
 
   Named list: `treatment_col`, `treated_level` (the value of
   `treatment_col` taken as treated), `score_col`, `weight_col`,
-  `estimand`, `stabilised`, `trim`, `method`, `n_total`, `n_excluded`
-  (rows with a missing treatment or score).
+  `estimand`, `stabilised`, `trim`, `method` (`"IPTW-ATE"`,
+  `"IPTW-ATT"`, `"IPTW-ATC"`, `"MW-ATM"` or `"OW-ATO"`), `n_total`,
+  `n_excluded` (rows with a missing treatment or score).
 
 - `$tables`:
 
@@ -157,6 +169,16 @@ many there are. `$meta$n_excluded` keeps the count.
 Lee BK, Lessler J, Stuart EA (2011). Weight trimming and propensity
 score weighting. *PLoS ONE*, 6(3), e18174.
 [doi:10.1371/journal.pone.0018174](https://doi.org/10.1371/journal.pone.0018174)
+
+Li L, Greene T (2013). A weighting analogue to pair matching in
+propensity score analysis. *The International Journal of Biostatistics*,
+9(2), 215-234.
+[doi:10.1515/ijb-2012-0030](https://doi.org/10.1515/ijb-2012-0030)
+
+Li F, Morgan KL, Zaslavsky AM (2018). Balancing covariates via
+propensity score weighting. *Journal of the American Statistical
+Association*, 113(521), 390-400.
+[doi:10.1080/01621459.2016.1260466](https://doi.org/10.1080/01621459.2016.1260466)
 
 ## See also
 
@@ -241,7 +263,40 @@ summary(obj_att)
 #> 2     1    TRUE       200.0
 #> 
 
-# 3. Extract data with weights appended
+# 3. Matching weights (ATM): the same values as ps_logistic()'s mt_wt
+obj_atm <- ps_weight(dta, treatment_col = "tavr", estimand = "ATM",
+                     weight_col = "mt_wt")
+summary(obj_atm)
+#> Summary of <ps_weight>
+#> 
+#> Smd unweighted:
+#>       variable     smd
+#> 1          age -0.7994
+#> 2       female  0.3999
+#> 3           ef  0.6139
+#> 4     diabetes -0.0556
+#> 5 hypertension -0.0310
+#> 
+#> Smd weighted:
+#>       variable     smd
+#> 1          age -0.0178
+#> 2       female  0.0230
+#> 3           ef  0.0026
+#> 4     diabetes  0.0080
+#> 5 hypertension  0.0039
+#> 
+#> Group counts:
+#>   group treated   n
+#> 1     0   FALSE 200
+#> 2     1    TRUE 200
+#> 
+#> Effective n:
+#>   group treated n_effective
+#> 1     0   FALSE       148.8
+#> 2     1    TRUE       150.7
+#> 
+
+# 4. Extract data with weights appended
 head(obj$data[, c("id", "tavr", "prob_t", "iptw")])
 #>   id tavr    prob_t      iptw
 #> 1  1    0 0.1112484 0.5625869
