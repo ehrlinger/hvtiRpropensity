@@ -164,7 +164,7 @@ part of this first interface.
 | Function | Description |
 |---|---|
 | `ps_match()` | Greedy 1:1 nearest-neighbour matching, on the probability or logit scale, with an optional caliper (absolute or `caliper_sd`) |
-| `ps_weight()` | IPTW weighting for the ATE, ATT, or ATC estimand, optionally trimmed |
+| `ps_weight()` | IPTW weighting for the ATE, ATT or ATC, or matching (ATM) and overlap (ATO) weights, optionally trimmed |
 
 **Balance and treatment effects**
 

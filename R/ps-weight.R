@@ -1,12 +1,13 @@
 ###############################################################################
 ## ps-weight.R
 ##
-## Inverse-probability-of-treatment weighting (IPTW).
+## Propensity-score weighting: inverse-probability (IPTW), matching and
+## overlap weights.
 ##
-## Computes the IPTW column (`iptw` by default) that
+## Computes the weight column (`iptw` by default) that
 ## `hvtiPlotR::hv_mirror_hist()` reads in weighted mode. The Li-Greene matching
-## weight `mt_wt` comes from ps_logistic() and
-## ps_forest(), not from here.
+## weight (`estimand = "ATM"`) is the same value as the `mt_wt` column
+## ps_logistic() and ps_forest() append.
 ##
 ## Workflow:
 ##   1. dta  <- sample_ps_data()            # or your own data frame
@@ -16,13 +17,15 @@
 ###############################################################################
 
 
-#' Inverse-Probability-of-Treatment Weighting (IPTW)
+#' Propensity-Score Weighting: IPTW, Matching and Overlap Weights
 #'
-#' Computes IPTW weights from a pre-computed propensity score column and
+#' Computes weights from a pre-computed propensity score column and
 #' appends them to the dataset.  `estimand` picks the target: the average
 #' treatment effect in the whole sample (ATE, the default), in the treated
-#' (ATT) or in the controls (ATC). For the matched population (ATM), use the
-#' `mt_wt` column from [ps_logistic()] or [ps_forest()] instead.
+#' (ATT), in the controls (ATC), in the population a 1:1 match would keep
+#' (ATM, the Li-Greene matching weight), or in the overlap population (ATO).
+#' The ATM weight equals the `mt_wt` column [ps_logistic()] and [ps_forest()]
+#' append, so a weighted analysis can take either.
 #' Returns a `ps_weight` object whose `$tables` slot contains SMD tables
 #' (unweighted and weighted) and effective-N diagnostics. Its `$data` feeds
 #' `hvtiPlotR::hv_mirror_hist()` in weighted mode, and `hvtiPlotR::hv_balance()`
@@ -49,6 +52,13 @@
 #'     Treated weights = `1`; control weights = `ps/(1-ps)`.
 #'   - `"ATC"`: average treatment effect on the controls.
 #'     Treated weights = `(1-ps)/ps`; control weights = `1`.
+#'   - `"ATM"`: average treatment effect among the matched (Li and Greene
+#'     2013), the matching weight of the SAS templates' `mt_wt`.
+#'     Treated weights = `min(ps, 1-ps)/ps`; control weights =
+#'     `min(ps, 1-ps)/(1-ps)`. Every weight is at most 1.
+#'   - `"ATO"`: average treatment effect in the overlap population (Li,
+#'     Morgan and Zaslavsky 2018). Treated weights = `1-ps`; control weights
+#'     = `ps`. Every weight is at most 1.
 #' @param stabilise      Logical.  If `TRUE` (default) and `estimand = "ATE"`,
 #'   each weight is multiplied by the marginal probability of the patient's
 #'   own arm (`P(treated)` or `P(control)`).  Stabilisation is defined for the
@@ -59,9 +69,11 @@
 #'   outside the (`trim`, `1 - trim`) quantile range are winsorised, within the
 #'   arm that is reweighted. For `"ATT"` only the control weights are trimmed,
 #'   at quantiles of the control weights, and every treated weight stays
-#'   exactly 1; `"ATC"` is the mirror image. For `"ATE"` both arms are
-#'   reweighted, so the quantiles are taken over all weights pooled across both
-#'   arms (Lee, Lessler and Stuart, 2011). Default `NULL` (no trimming).
+#'   exactly 1; `"ATC"` is the mirror image. For `"ATE"`, `"ATM"` and `"ATO"`
+#'   both arms are reweighted, so the quantiles are taken over all weights
+#'   pooled across both arms (Lee, Lessler and Stuart, 2011). Matching and
+#'   overlap weights are bounded by 1 and seldom need it. Default `NULL` (no
+#'   trimming).
 #' @param covariate_cols Character vector of covariate columns for SMD
 #'   diagnostics, used as given.  A 0/1 or logical column takes the binary
 #'   standardized difference, a factor or character column the categorical
@@ -88,7 +100,8 @@
 #'   \item{`$data`}{The input data frame with `weight_col` appended.}
 #'   \item{`$meta`}{Named list: `treatment_col`, `treated_level` (the value of
 #'     `treatment_col` taken as treated), `score_col`, `weight_col`,
-#'     `estimand`, `stabilised`, `trim`, `method`, `n_total`, `n_excluded`
+#'     `estimand`, `stabilised`, `trim`, `method` (`"IPTW-ATE"`, `"IPTW-ATT"`,
+#'     `"IPTW-ATC"`, `"MW-ATM"` or `"OW-ATO"`), `n_total`, `n_excluded`
 #'     (rows with a missing treatment or score).}
 #'   \item{`$tables`}{Named list: `smd_unweighted`, `smd_weighted`
 #'     (`variable`, `smd`), `group_counts` (`group`, `treated`, `n`) and
@@ -101,6 +114,14 @@
 #' @references Lee BK, Lessler J, Stuart EA (2011). Weight trimming and
 #'   propensity score weighting. *PLoS ONE*, 6(3), e18174.
 #'   \doi{10.1371/journal.pone.0018174}
+#'
+#'   Li L, Greene T (2013). A weighting analogue to pair matching in
+#'   propensity score analysis. *The International Journal of Biostatistics*,
+#'   9(2), 215-234. \doi{10.1515/ijb-2012-0030}
+#'
+#'   Li F, Morgan KL, Zaslavsky AM (2018). Balancing covariates via
+#'   propensity score weighting. *Journal of the American Statistical
+#'   Association*, 113(521), 390-400. \doi{10.1080/01621459.2016.1260466}
 #'
 #' @seealso [ps_match()], [sample_ps_data()],
 #'   `hvtiPlotR::hv_mirror_hist()`, `hvtiPlotR::hv_balance()`
@@ -117,14 +138,19 @@
 #' obj_att <- ps_weight(dta, treatment_col = "tavr", estimand = "ATT")
 #' summary(obj_att)
 #'
-#' # 3. Extract data with weights appended
+#' # 3. Matching weights (ATM): the same values as ps_logistic()'s mt_wt
+#' obj_atm <- ps_weight(dta, treatment_col = "tavr", estimand = "ATM",
+#'                      weight_col = "mt_wt")
+#' summary(obj_atm)
+#'
+#' # 4. Extract data with weights appended
 #' head(obj$data[, c("id", "tavr", "prob_t", "iptw")])
 #'
 #' @export
 ps_weight <- function(data,
                       treatment_col,
                       score_col     = "prob_t",
-                      estimand      = c("ATE", "ATT", "ATC"),
+                      estimand      = c("ATE", "ATT", "ATC", "ATM", "ATO"),
                       stabilise     = TRUE,
                       trim          = NULL,
                       covariate_cols = NULL,
@@ -166,7 +192,9 @@ ps_weight <- function(data,
   w <- switch(estimand,
     ATE = ifelse(trt == 1L, 1 / ps, 1 / (1 - ps)),
     ATT = ifelse(trt == 1L, 1,      ps / (1 - ps)),
-    ATC = ifelse(trt == 1L, (1 - ps) / ps, 1)
+    ATC = ifelse(trt == 1L, (1 - ps) / ps, 1),
+    ATM = .matching_weight(ps, trt),
+    ATO = ifelse(trt == 1L, 1 - ps, ps)
   )
   w[excluded] <- NA_real_
 
@@ -181,6 +209,30 @@ ps_weight <- function(data,
     w     <- w * stab
   }
 
+  # A patient whose score gives a weight of 0, or the ATM's 0/0, stops the call, named.
+  stop_zero <- function(zero) {
+    if (length(zero) == 0L) return(invisible(NULL))
+    who <- if (id_col %in% names(data)) paste0("`", id_col, "` ", paste(utils::head(data[[id_col]][zero], 10L),
+                                                                       collapse = ", "))
+           else paste("row", paste(utils::head(zero, 10L), collapse = ", "))
+    # Trimming cannot give a matching weight to a patient with no overlap at all.
+    fix <- if (estimand == "ATM") "Remove those patients." else
+      "Set `trim` to winsorise them, or remove those patients."
+    stop(errorCondition(
+      sprintf(paste0("ps_weight(): %d patient(s) get a weight of 0, or 0/0, because `%s` is exactly %s for a %s ",
+                     "patient under the %s: %s%s. %s"),
+              length(zero), score_col,
+              switch(estimand, ATT = "0", ATC = "1", "0 or 1"),
+              switch(estimand, ATT = "control", ATC = "treated", "treated or control"), estimand,
+              who, if (length(zero) > 10L) ", ..." else "", fix),
+      class = "hvtiRpropensity_weight",
+      call = NULL
+    ))
+  }
+  # Under the ATM a score of exactly 0 or 1 is a patient no match could keep, weighted 0 or 0/0. It is checked
+  # before trimming, which would lift a weight of 0 above zero and so weight that patient after all.
+  if (estimand == "ATM") stop_zero(which(kept & (ps == 0 | ps == 1)))
+
   # ---- Winsorise (trim) ---------------------------------------------------
   # Only the reweighted arm is trimmed for the ATT and ATC; see .trim_weights().
   if (!is.null(trim)) w <- .trim_weights(w, trt, estimand, trim)
@@ -193,22 +245,7 @@ ps_weight <- function(data,
       call = NULL
     ))
   }
-  zero <- which(kept & w == 0)
-  if (length(zero) > 0L) {
-    who <- if (id_col %in% names(data)) paste0("`", id_col, "` ", paste(utils::head(data[[id_col]][zero], 10L),
-                                                                       collapse = ", "))
-           else paste("row", paste(utils::head(zero, 10L), collapse = ", "))
-    stop(errorCondition(
-      sprintf(paste0("ps_weight(): %d patient(s) get a weight of 0 because `%s` is exactly %s for a %s ",
-                     "patient under the %s: %s%s. ",
-                     "Set `trim` to winsorise them, or remove those patients."),
-              length(zero), score_col, if (estimand == "ATT") "0" else "1",
-              if (estimand == "ATT") "control" else "treated", estimand,
-              who, if (length(zero) > 10L) ", ..." else ""),
-      class = "hvtiRpropensity_weight",
-      call = NULL
-    ))
-  }
+  stop_zero(which(kept & w == 0))
 
   # ---- Build output data frame -------------------------------------------
   out              <- data
@@ -252,7 +289,7 @@ ps_weight <- function(data,
       estimand      = estimand,
       stabilised    = stabilised,
       trim          = trim,
-      method        = paste0("IPTW-", estimand),
+      method        = switch(estimand, ATM = "MW-ATM", ATO = "OW-ATO", paste0("IPTW-", estimand)),
       n_total       = nrow(data),
       n_excluded    = sum(excluded)
     ),

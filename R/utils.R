@@ -314,12 +314,12 @@
 #'
 #' @param w Numeric weight vector; `NA` marks an excluded patient.
 #' @param trt Integer 0/1 treatment indicator, the same length as `w`.
-#' @param estimand One of `"ATE"`, `"ATT"`, `"ATC"`.
+#' @param estimand One of `"ATE"`, `"ATT"`, `"ATC"`, `"ATM"`, `"ATO"`.
 #' @param trim A number in (0, 0.5).
 #' @return `w`, winsorised.
 #' @keywords internal
 .trim_weights <- function(w, trt, estimand, trim) {
-  arms <- switch(estimand, ATE = c(0L, 1L), ATT = 0L, ATC = 1L)
+  arms <- switch(estimand, ATT = 0L, ATC = 1L, c(0L, 1L))
   i <- !is.na(w) & trt %in% arms
   if (any(i)) {
     q <- stats::quantile(w[i], c(trim, 1 - trim), names = FALSE)
