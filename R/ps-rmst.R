@@ -172,7 +172,7 @@ ps_rmst <- function(data, time_col, event_col, tau,
   stored_w <- NULL
   if (inherits(x, "ps_weight")) {
     stored_w <- d[[x$meta$weight_col]]  # read before any w_<type> column can overwrite it
-    stored_type <- unname(c(ATE = "ATE", ATT = "ATT")[x$meta$estimand])
+    stored_type <- unname(c(ATE = "ATE", ATT = "ATT", ATO = "ATO")[x$meta$estimand])
     if (is.na(stored_type) || !stored_type %in% weights) stored_type <- NA_character_
   }
   # A 1:k match is analysed with its matched-set weight, so a control counts 1 / (controls in its set).

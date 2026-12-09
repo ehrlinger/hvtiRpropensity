@@ -1106,6 +1106,11 @@ sa_trim_sweep <- function(data,
     )
   }
 
+  if (estimand_use %in% c("ATM", "ATO")) {
+    stop("sa_trim_sweep(): the input's weights target the ", estimand_use, ". The sweep trims inverse-probability ",
+         "weights for the ATE, ATT or ATC; matching and overlap weights are bounded by 1 and have no extreme tail to ",
+         "sweep.", call. = FALSE)
+  }
   estimand_use <- match.arg(estimand_use, c("ATE", "ATT", "ATC"))
 
   # ---- Validate inputs -----------------------------------------------------

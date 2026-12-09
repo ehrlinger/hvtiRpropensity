@@ -52,6 +52,45 @@ test_that("ATE, ATT, and ATC weights match the inverse-probability formulas", {
   }
 })
 
+test_that("ATM and ATO weights match the matching- and overlap-weight formulas", {
+  ps  <- dta$prob_t
+  trt <- dta$tavr == 1L
+  expected <- list(
+    ATM = pmin(ps, 1 - ps) / ifelse(trt, ps, 1 - ps),
+    ATO = ifelse(trt, 1 - ps, ps)
+  )
+  for (est in names(expected)) {
+    obj <- ps_weight(dta, estimand = est)
+    expect_equal(obj$data$iptw, expected[[est]], info = paste("estimand =", est))
+    expect_true(all(obj$data$iptw <= 1), info = paste("estimand =", est))
+    expect_false(obj$meta$stabilised)
+  }
+  expect_identical(ps_weight(dta, estimand = "ATM")$meta$method, "MW-ATM")
+  expect_identical(ps_weight(dta, estimand = "ATO")$meta$method, "OW-ATO")
+})
+
+test_that("ATM weights equal the mt_wt column ps_logistic() appends", {
+  fit <- ps_logistic(tavr ~ age + ef, dta[setdiff(names(dta), "prob_t")])
+  obj <- ps_weight(fit$data, treatment_col = "tavr", estimand = "ATM", weight_col = "atm")
+  expect_equal(obj$data$atm, fit$data$mt_wt)
+})
+
+test_that("ATM and ATO trimming pools both arms", {
+  for (est in c("ATM", "ATO")) {
+    raw <- ps_weight(dta, estimand = est)$data$iptw
+    q <- stats::quantile(raw, c(0.1, 0.9), names = FALSE)
+    expect_equal(ps_weight(dta, estimand = est, trim = 0.1)$data$iptw, pmin(pmax(raw, q[1]), q[2]),
+                 info = paste("estimand =", est))
+  }
+})
+
+test_that("a boundary score under the ATM is reported by patient and not left as NaN", {
+  d <- sample_ps_data(n = 60, seed = 2)
+  trt <- which(d$tavr == 1L)[1]
+  d$prob_t[trt] <- 0
+  expect_error(ps_weight(d, estimand = "ATM"), paste0("`id` ", d$id[trt], "\\. Remove those patients"))
+})
+
 # ---- Stabilisation ----------------------------------------------------------
 
 test_that("stabilising the weights does not change the weighted SMDs", {
@@ -258,4 +297,19 @@ test_that("a one-arm treatment column is refused", {
   expect_error(ps_match(d), "both treatment values")
   expect_error(ps_logistic(tavr ~ age + ef, data = d), "both treatment values")
   expect_error(ps_logistic(tavr ~ age + ef, data = d, treatment_levels = c(0, 1)), "both treatment values")
+})
+
+test_that("sa_trim_sweep() refuses matching and overlap weights by name", {
+  expect_error(sa_trim_sweep(ps_weight(dta, estimand = "ATM")), "target the ATM")
+})
+
+test_that("ps_rmst() reads a trimmed ATO object's stored weights", {
+  skip_if_not_installed("survival")
+  d <- dta
+  withr::local_seed(3)
+  d$time <- stats::rexp(nrow(d), 0.2)
+  d$event <- stats::rbinom(nrow(d), 1, 0.6)
+  obj <- ps_weight(d, estimand = "ATO", trim = 0.2)
+  r <- ps_rmst(obj, time_col = "time", event_col = "event", tau = 2, weights = "ATO", n_boot = 2, seed = 1)
+  expect_equal(r$data$w_ato, obj$data$iptw)
 })
