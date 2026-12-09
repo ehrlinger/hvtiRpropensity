@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hvtiRpropensity</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,11 @@
       <small>Source: <a href="https://github.com/ehrlinger/hvtiRpropensity/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.8" id="hvtirpropensity-028">hvtiRpropensity 0.2.8<a class="anchor" aria-label="anchor" href="#hvtirpropensity-028"></a></h2>
+<ul><li>
+<code><a href="../reference/ps_weight.html">ps_weight()</a></code> takes two more estimands. <code>"ATM"</code> gives the Li-Greene matching weight, the same value as the <code>mt_wt</code> column <code><a href="../reference/ps_logistic.html">ps_logistic()</a></code> and <code><a href="../reference/ps_forest.html">ps_forest()</a></code> append, so a weighted analysis of the matched population can be built from any saved score. <code>"ATO"</code> gives overlap weights (Li, Morgan and Zaslavsky 2018). Both reweight both arms, so <code>trim</code> pools them, and <code>stabilise</code> does not apply. <code>$meta$method</code> reads <code>"MW-ATM"</code> and <code>"OW-ATO"</code>. Under the ATM a score of exactly 0 or 1 stops and names the patients, and is checked before trimming, so <code>trim</code> cannot turn its 0/0 weight into a finite one.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.7" id="hvtirpropensity-027">hvtiRpropensity 0.2.7<a class="anchor" aria-label="anchor" href="#hvtirpropensity-027"></a></h2>
 <ul><li>

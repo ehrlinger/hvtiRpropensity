@@ -1,5 +1,21 @@
 # Changelog
 
+## hvtiRpropensity 0.2.8
+
+- [`ps_weight()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_weight.md)
+  takes two more estimands. `"ATM"` gives the Li-Greene matching weight,
+  the same value as the `mt_wt` column
+  [`ps_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_logistic.md)
+  and
+  [`ps_forest()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_forest.md)
+  append, so a weighted analysis of the matched population can be built
+  from any saved score. `"ATO"` gives overlap weights (Li, Morgan and
+  Zaslavsky 2018). Both reweight both arms, so `trim` pools them, and
+  `stabilise` does not apply. `$meta$method` reads `"MW-ATM"` and
+  `"OW-ATO"`. Under the ATM a score of exactly 0 or 1 stops and names
+  the patients, and is checked before trimming, so `trim` cannot turn
+  its 0/0 weight into a finite one.
+
 ## hvtiRpropensity 0.2.7
 
 - [`ps_match()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_match.md)
