@@ -11,7 +11,7 @@
 
 \item{trt}{Integer 0/1 treatment indicator, the same length as \code{w}.}
 
-\item{estimand}{One of \code{"ATE"}, \code{"ATT"}, \code{"ATC"}.}
+\item{estimand}{One of \code{"ATE"}, \code{"ATT"}, \code{"ATC"}, \code{"ATM"}, \code{"ATO"}.}
 
 \item{trim}{A number in (0, 0.5).}
 }

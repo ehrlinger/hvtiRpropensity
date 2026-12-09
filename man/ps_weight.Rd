@@ -2,13 +2,13 @@
 % Please edit documentation in R/ps-weight.R
 \name{ps_weight}
 \alias{ps_weight}
-\title{Inverse-Probability-of-Treatment Weighting (IPTW)}
+\title{Propensity-Score Weighting: IPTW, Matching and Overlap Weights}
 \usage{
 ps_weight(
   data,
   treatment_col,
   score_col = "prob_t",
-  estimand = c("ATE", "ATT", "ATC"),
+  estimand = c("ATE", "ATT", "ATC", "ATM", "ATO"),
   stabilise = TRUE,
   trim = NULL,
   covariate_cols = NULL,
@@ -38,6 +38,13 @@ Treated weights = \code{1/ps}; control weights = \code{1/(1-ps)}.
 Treated weights = \code{1}; control weights = \code{ps/(1-ps)}.
 \item \code{"ATC"}: average treatment effect on the controls.
 Treated weights = \code{(1-ps)/ps}; control weights = \code{1}.
+\item \code{"ATM"}: average treatment effect among the matched (Li and Greene
+2013), the matching weight of the SAS templates' \code{mt_wt}.
+Treated weights = \code{min(ps, 1-ps)/ps}; control weights =
+\code{min(ps, 1-ps)/(1-ps)}. Every weight is at most 1.
+\item \code{"ATO"}: average treatment effect in the overlap population (Li,
+Morgan and Zaslavsky 2018). Treated weights = \code{1-ps}; control weights
+= \code{ps}. Every weight is at most 1.
 }}
 
 \item{stabilise}{Logical.  If \code{TRUE} (default) and \code{estimand = "ATE"},
@@ -51,9 +58,11 @@ applied.}
 outside the (\code{trim}, \code{1 - trim}) quantile range are winsorised, within the
 arm that is reweighted. For \code{"ATT"} only the control weights are trimmed,
 at quantiles of the control weights, and every treated weight stays
-exactly 1; \code{"ATC"} is the mirror image. For \code{"ATE"} both arms are
-reweighted, so the quantiles are taken over all weights pooled across both
-arms (Lee, Lessler and Stuart, 2011). Default \code{NULL} (no trimming).}
+exactly 1; \code{"ATC"} is the mirror image. For \code{"ATE"}, \code{"ATM"} and \code{"ATO"}
+both arms are reweighted, so the quantiles are taken over all weights
+pooled across both arms (Lee, Lessler and Stuart, 2011). Matching and
+overlap weights are bounded by 1 and seldom need it. Default \code{NULL} (no
+trimming).}
 
 \item{covariate_cols}{Character vector of covariate columns for SMD
 diagnostics, used as given.  A 0/1 or logical column takes the binary
@@ -86,7 +95,8 @@ An object of class \code{c("ps_weight", "ps_data")} with:
 \item{\verb{$data}}{The input data frame with \code{weight_col} appended.}
 \item{\verb{$meta}}{Named list: \code{treatment_col}, \code{treated_level} (the value of
 \code{treatment_col} taken as treated), \code{score_col}, \code{weight_col},
-\code{estimand}, \code{stabilised}, \code{trim}, \code{method}, \code{n_total}, \code{n_excluded}
+\code{estimand}, \code{stabilised}, \code{trim}, \code{method} (\code{"IPTW-ATE"}, \code{"IPTW-ATT"},
+\code{"IPTW-ATC"}, \code{"MW-ATM"} or \code{"OW-ATO"}), \code{n_total}, \code{n_excluded}
 (rows with a missing treatment or score).}
 \item{\verb{$tables}}{Named list: \code{smd_unweighted}, \code{smd_weighted}
 (\code{variable}, \code{smd}), \code{group_counts} (\code{group}, \code{treated}, \code{n}) and
@@ -97,11 +107,13 @@ sample size). Group tables name each group by its value in
 }
 }
 \description{
-Computes IPTW weights from a pre-computed propensity score column and
+Computes weights from a pre-computed propensity score column and
 appends them to the dataset.  \code{estimand} picks the target: the average
 treatment effect in the whole sample (ATE, the default), in the treated
-(ATT) or in the controls (ATC). For the matched population (ATM), use the
-\code{mt_wt} column from \code{\link[=ps_logistic]{ps_logistic()}} or \code{\link[=ps_forest]{ps_forest()}} instead.
+(ATT), in the controls (ATC), in the population a 1:1 match would keep
+(ATM, the Li-Greene matching weight), or in the overlap population (ATO).
+The ATM weight equals the \code{mt_wt} column \code{\link[=ps_logistic]{ps_logistic()}} and \code{\link[=ps_forest]{ps_forest()}}
+append, so a weighted analysis can take either.
 Returns a \code{ps_weight} object whose \verb{$tables} slot contains SMD tables
 (unweighted and weighted) and effective-N diagnostics. Its \verb{$data} feeds
 \code{hvtiPlotR::hv_mirror_hist()} in weighted mode, and \code{hvtiPlotR::hv_balance()}
@@ -126,7 +138,12 @@ summary(obj)
 obj_att <- ps_weight(dta, treatment_col = "tavr", estimand = "ATT")
 summary(obj_att)
 
-# 3. Extract data with weights appended
+# 3. Matching weights (ATM): the same values as ps_logistic()'s mt_wt
+obj_atm <- ps_weight(dta, treatment_col = "tavr", estimand = "ATM",
+                     weight_col = "mt_wt")
+summary(obj_atm)
+
+# 4. Extract data with weights appended
 head(obj$data[, c("id", "tavr", "prob_t", "iptw")])
 
 }
@@ -134,6 +151,14 @@ head(obj$data[, c("id", "tavr", "prob_t", "iptw")])
 Lee BK, Lessler J, Stuart EA (2011). Weight trimming and
 propensity score weighting. \emph{PLoS ONE}, 6(3), e18174.
 \doi{10.1371/journal.pone.0018174}
+
+Li L, Greene T (2013). A weighting analogue to pair matching in
+propensity score analysis. \emph{The International Journal of Biostatistics},
+9(2), 215-234. \doi{10.1515/ijb-2012-0030}
+
+Li F, Morgan KL, Zaslavsky AM (2018). Balancing covariates via
+propensity score weighting. \emph{Journal of the American Statistical
+Association}, 113(521), 390-400. \doi{10.1080/01621459.2016.1260466}
 }
 \seealso{
 \code{\link[=ps_match]{ps_match()}}, \code{\link[=sample_ps_data]{sample_ps_data()}},
