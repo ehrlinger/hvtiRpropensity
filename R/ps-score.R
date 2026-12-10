@@ -303,7 +303,6 @@
 #' # Equivalent to:
 #' #   PROC LOGISTIC data=built descending; BY _IMPUTATION_; model tavr = ...;
 #' #   PROC SUMMARY data=decile; class ccfid; var _p_; output out=... mean=_propen;
-#' \donttest{
 #' # Simulate a stacked MI dataset (2 imputations, column "_Imputation_")
 #' dta_mi <- rbind(
 #'   cbind(dta, `_Imputation_` = 1L),
@@ -321,7 +320,6 @@
 #' # Per-patient PS is the average across the two imputed-dataset predictions,
 #' # matching the PROC SUMMARY mean= step in the SAS template.
 #' head(obj_mi$data[, c("id", "tavr", "prob_t")])
-#' }
 #'
 #' @export
 ps_logistic <- function(formula,
@@ -587,7 +585,6 @@ print.ps_logistic <- function(x, ...) {
 #' #   PROC LOGISTIC (cumulative logit, default for ordinal response)
 #' #   followed by decomposition of cumulative to marginal probabilities
 #' #   and rank-based quintile / decile assignment.
-#' \donttest{
 #' if (requireNamespace("MASS", quietly = TRUE)) {
 #'   dta <- sample_ps_data_ordinal(n = 300, seed = 42)
 #'   obj <- ps_ordinal(
@@ -603,7 +600,6 @@ print.ps_logistic <- function(x, ...) {
 #'
 #'   # Quintile and decile columns are appended, ordered by p(highest level).
 #'   table(obj$data$quintile)
-#' }
 #' }
 #'
 #' @export
@@ -842,7 +838,6 @@ print.ps_ordinal <- function(x, ...) {
 #' #   PROC LOGISTIC ... / link=glogit  (generalised logit)
 #' # The first factor level is used as the reference category, matching
 #' # SAS REF=first.  Change ref_level to match a different reference.
-#' \donttest{
 #' if (requireNamespace("nnet", quietly = TRUE)) {
 #'   dta <- sample_ps_data_nominal(n = 300, seed = 42)
 #'   obj <- ps_nominal(
@@ -862,7 +857,6 @@ print.ps_ordinal <- function(x, ...) {
 #'     ref_level = "CE"    # matches REF=last in SAS
 #'   )
 #'   obj_ce$meta$ref_level
-#' }
 #' }
 #'
 #' @export

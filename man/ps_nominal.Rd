@@ -108,7 +108,6 @@ Install with \code{install.packages("nnet")} if missing.
 #   PROC LOGISTIC ... / link=glogit  (generalised logit)
 # The first factor level is used as the reference category, matching
 # SAS REF=first.  Change ref_level to match a different reference.
-\donttest{
 if (requireNamespace("nnet", quietly = TRUE)) {
   dta <- sample_ps_data_nominal(n = 300, seed = 42)
   obj <- ps_nominal(
@@ -128,7 +127,6 @@ if (requireNamespace("nnet", quietly = TRUE)) {
     ref_level = "CE"    # matches REF=last in SAS
   )
   obj_ce$meta$ref_level
-}
 }
 
 }
