@@ -110,7 +110,6 @@ base R).  Install with \code{install.packages("MASS")} if missing.
 #   PROC LOGISTIC (cumulative logit, default for ordinal response)
 #   followed by decomposition of cumulative to marginal probabilities
 #   and rank-based quintile / decile assignment.
-\donttest{
 if (requireNamespace("MASS", quietly = TRUE)) {
   dta <- sample_ps_data_ordinal(n = 300, seed = 42)
   obj <- ps_ordinal(
@@ -126,7 +125,6 @@ if (requireNamespace("MASS", quietly = TRUE)) {
 
   # Quintile and decile columns are appended, ordered by p(highest level).
   table(obj$data$quintile)
-}
 }
 
 }

@@ -18,6 +18,15 @@ imports this file.
 - `devtools::test()` passes. The runner is `tests/test-all.R`.
 - `devtools::check()` is **0 errors, 0 warnings, 0 notes.** Verified 2026-09-30 at 0.1.10
   under `R CMD check --as-cran` with the manual built, from a clean `git archive` export.
+- **`R CMD check --as-cran` carries exactly one NOTE, and it is dispositioned, not open.**
+  "checking CRAN incoming feasibility ... New submission; Suggests or Enhances not in
+  mainstream repositories: hvtiPlotR". It is CRAN's incoming check judging a CRAN
+  submission, and this package is never submitted (John, 2026-12-09: no hvtiR package goes
+  to CRAN). Clearing it would mean dropping `hvtiPlotR` from `Suggests`, which John
+  declined the same day, and `Additional_repositories` already names where it comes from.
+  So the release gate is: `--as-cran` with the manual and vignettes shows this NOTE and no
+  other finding, and `_R_CHECK_CRAN_INCOMING_=false R CMD check --as-cran` is 0/0/0. Any
+  other NOTE is work. Recorded at 1.0.0 (#140).
 - `devtools::document()` has been run and `man/` and `NAMESPACE` are committed with the
   source change.
 
@@ -87,9 +96,9 @@ to lower the bar.
 
 - **`DESCRIPTION`'s `Date:` moves with `Version:`.** Update both in the same version-bump
   commit.
-- The package is **0.x**: the API is not frozen, but the `ps_data` structure above is what
-  every subclass and both base methods rely on, so changing it is a breaking change in
-  practice.
+- The package is **1.x** since 1.0.0 (John's decision, 2026-12-09, when the propensity
+  pipeline landed): the exported API and the `ps_data` structure above are stable, so a
+  change to either is a breaking change and the maintainer's call, never a patch.
 - **Every function that draws random numbers restores the caller's stream when given a
   seed**, through `withr::local_seed()`: the sample-data generators, `ps_forest()`,
   `ps_match()`, `ps_rmst()`, `ps_stddiff_perm()` and `ps_mw_var()`. With `seed = NULL` they

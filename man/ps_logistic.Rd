@@ -171,7 +171,6 @@ nrow(matched$data[matched$data$match == 1L, ])
 # Equivalent to:
 #   PROC LOGISTIC data=built descending; BY _IMPUTATION_; model tavr = ...;
 #   PROC SUMMARY data=decile; class ccfid; var _p_; output out=... mean=_propen;
-\donttest{
 # Simulate a stacked MI dataset (2 imputations, column "_Imputation_")
 dta_mi <- rbind(
   cbind(dta, `_Imputation_` = 1L),
@@ -189,7 +188,6 @@ print(obj_mi)
 # Per-patient PS is the average across the two imputed-dataset predictions,
 # matching the PROC SUMMARY mean= step in the SAS template.
 head(obj_mi$data[, c("id", "tavr", "prob_t")])
-}
 
 }
 \references{
