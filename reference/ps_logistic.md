@@ -358,7 +358,7 @@ summary(obj)
 #> 10          1      8    40  31.352547        0.7838137       35      0.875
 #> 11          1      9    40  35.451669        0.8862917       32      0.800
 #>         abs_diff      pct_diff    p.value min_probability max_probability
-#> 1   7.361223e-12  1.842970e-14 1.00000000      0.02041461       0.9751462
+#> 1   7.474910e-12  1.865175e-14 1.00000000      0.02041461       0.9751462
 #> 2  -5.856975e-01 -1.464244e-02 0.76913979      0.02041461       0.1639622
 #> 3  -1.472893e+00 -3.682232e-02 0.57286543      0.16605054       0.2492342
 #> 4   3.545716e+00  8.864290e-02 0.22340044      0.24976550       0.3316736
@@ -396,7 +396,6 @@ nrow(matched$data[matched$data$match == 1L, ])
 # Equivalent to:
 #   PROC LOGISTIC data=built descending; BY _IMPUTATION_; model tavr = ...;
 #   PROC SUMMARY data=decile; class ccfid; var _p_; output out=... mean=_propen;
-# \donttest{
 # Simulate a stacked MI dataset (2 imputations, column "_Imputation_")
 dta_mi <- rbind(
   cbind(dta, `_Imputation_` = 1L),
@@ -428,5 +427,4 @@ head(obj_mi$data[, c("id", "tavr", "prob_t")])
 #> 4  4    0 0.2836606
 #> 5  5    0 0.3751620
 #> 6  6    0 0.3148051
-# }
 ```

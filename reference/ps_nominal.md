@@ -165,7 +165,6 @@ partially observed covariates: how should multiple imputation be used?
 #   PROC LOGISTIC ... / link=glogit  (generalised logit)
 # The first factor level is used as the reference category, matching
 # SAS REF=first.  Change ref_level to match a different reference.
-# \donttest{
 if (requireNamespace("nnet", quietly = TRUE)) {
   dta <- sample_ps_data_nominal(n = 300, seed = 42)
   obj <- ps_nominal(
@@ -194,5 +193,4 @@ if (requireNamespace("nnet", quietly = TRUE)) {
 #>   Method      : nominal-logistic
 #>   Tables      : smd, group_counts, estimates, covariance, by_imputation, fit_status, fit_statistics, global_tests, type3 
 #> [1] "CE"
-# }
 ```

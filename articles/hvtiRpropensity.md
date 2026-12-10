@@ -1198,7 +1198,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] hvtiRpropensity_0.2.8
+#> [1] hvtiRpropensity_1.0.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6            xfun_0.63               ggplot2_4.0.5          
@@ -1220,7 +1220,7 @@ sessionInfo()
 #> [49] survival_3.8-12         withr_3.0.3             gdtools_0.6.0          
 #> [52] scales_1.4.0            consort_1.2.4           rmarkdown_2.32         
 #> [55] officer_0.7.9           otel_0.3.0              nnet_7.3-21            
-#> [58] askpass_1.2.1           ragg_1.5.2              ggalluvial_0.12.6      
+#> [58] askpass_1.2.1           ragg_1.6.0              ggalluvial_0.12.6      
 #> [61] evaluate_1.0.5          knitr_1.52              rlang_1.3.0            
 #> [64] Rcpp_1.1.2              glue_1.8.1              xml2_1.6.0             
 #> [67] jsonlite_2.0.0          R6_2.6.1                systemfonts_1.3.5

@@ -121,7 +121,6 @@ repeatable fit. This function leaves the option alone.
 ## Examples
 
 ``` r
-# \donttest{
 if (requireNamespace("randomForestSRC", quietly = TRUE)) {
   op <- options(rf.cores = 2L)
   dta <- sample_ps_data(n = 150, seed = 1)[, c("id", "tavr", "age", "ef")]
@@ -129,5 +128,4 @@ if (requireNamespace("randomForestSRC", quietly = TRUE)) {
   summary(obj$data$prob_t)
   options(op)
 }
-# }
 ```

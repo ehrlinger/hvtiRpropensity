@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">hvtiRpropensity</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,8 @@
 <code><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">devtools::test()</a></code> passes. The runner is <code>tests/test-all.R</code>.</li>
 <li>
 <code><a href="https://devtools.r-lib.org/reference/check.html" class="external-link">devtools::check()</a></code> is <strong>0 errors, 0 warnings, 0 notes.</strong> Verified 2026-09-30 at 0.1.10 under <code>R CMD check --as-cran</code> with the manual built, from a clean <code>git archive</code> export.</li>
+<li>
+<strong><code>R CMD check --as-cran</code> carries exactly one NOTE, and it is dispositioned, not open.</strong> “checking CRAN incoming feasibility … New submission; Suggests or Enhances not in mainstream repositories: hvtiPlotR”. It is CRAN’s incoming check judging a CRAN submission, and this package is never submitted (John, 2026-12-09: no hvtiR package goes to CRAN). Clearing it would mean dropping <code>hvtiPlotR</code> from <code>Suggests</code>, which John declined the same day, and <code>Additional_repositories</code> already names where it comes from. So the release gate is: <code>--as-cran</code> with the manual and vignettes shows this NOTE and no other finding, and <code>_R_CHECK_CRAN_INCOMING_=false R CMD check --as-cran</code> is 0/0/0. Any other NOTE is work. Recorded at 1.0.0 (#140).</li>
 <li>
 <code><a href="https://devtools.r-lib.org/reference/document.html" class="external-link">devtools::document()</a></code> has been run and <code>man/</code> and <code>NAMESPACE</code> are committed with the source change.</li>
 </ul></div>
@@ -111,7 +113,7 @@ Adding a <code>ps_*()</code> function means returning that shape through the con
 <h2 id="gotchas">Gotchas<a class="anchor" aria-label="anchor" href="#gotchas"></a></h2>
 <ul><li>
 <strong><code>DESCRIPTION</code>’s <code>Date:</code> moves with <code>Version:</code>.</strong> Update both in the same version-bump commit.</li>
-<li>The package is <strong>0.x</strong>: the API is not frozen, but the <code>ps_data</code> structure above is what every subclass and both base methods rely on, so changing it is a breaking change in practice.</li>
+<li>The package is <strong>1.x</strong> since 1.0.0 (John’s decision, 2026-12-09, when the propensity pipeline landed): the exported API and the <code>ps_data</code> structure above are stable, so a change to either is a breaking change and the maintainer’s call, never a patch.</li>
 <li>
 <strong>Every function that draws random numbers restores the caller’s stream when given a seed</strong>, through <code><a href="https://withr.r-lib.org/reference/with_seed.html" class="external-link">withr::local_seed()</a></code>: the sample-data generators, <code><a href="reference/ps_forest.html">ps_forest()</a></code>, <code><a href="reference/ps_match.html">ps_match()</a></code>, <code><a href="reference/ps_rmst.html">ps_rmst()</a></code>, <code><a href="reference/ps_stddiff_perm.html">ps_stddiff_perm()</a></code> and <code><a href="reference/ps_mw_var.html">ps_mw_var()</a></code>. With <code>seed = NULL</code> they draw from the caller’s stream and advance it. Qualify RNG calls (<code><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">stats::rnorm()</a></code>) rather than adding a <code><a href="https://rdrr.io/r/utils/globalVariables.html" class="external-link">utils::globalVariables()</a></code> suppression.</li>
 </ul></div>

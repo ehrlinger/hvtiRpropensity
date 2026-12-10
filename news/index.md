@@ -1,5 +1,30 @@
 # Changelog
 
+## hvtiRpropensity 1.0.0
+
+- hvtiRpropensity 1.0.0 is the first release whose API is stable: the
+  propensity matching and weighting pipeline the hvtiRtemplates jobs run
+  ([`ps_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_logistic.md),
+  [`ps_forest()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_forest.md),
+  [`ps_match()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_match.md),
+  [`ps_weight()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_weight.md),
+  the balance statistics and the four sensitivity methods) is complete,
+  and from here a change to an exported function’s arguments or to the
+  `ps_data` structure is a breaking change.
+- The examples of
+  [`bs_count()`](https://ehrlinger.github.io/hvtiRpropensity/reference/bs_count.md),
+  [`ps_logistic()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_logistic.md),
+  [`ps_ordinal()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_ordinal.md),
+  [`ps_nominal()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_nominal.md)
+  and
+  [`ps_forest()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_forest.md)
+  are no longer wrapped in `\donttest{}`. Each runs in well under five
+  seconds, so `R CMD check` now runs them.
+- The test of an extreme but valid predictor value no longer lets
+  [`glm()`](https://rdrr.io/r/stats/glm.html)’s expected “fitted
+  probabilities numerically 0 or 1” warning through, so the suite
+  reports no warnings.
+
 ## hvtiRpropensity 0.2.8
 
 - [`ps_weight()`](https://ehrlinger.github.io/hvtiRpropensity/reference/ps_weight.md)

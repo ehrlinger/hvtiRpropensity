@@ -206,7 +206,6 @@ Wiley.
 #   (not the fitted count -- log scale is more suitable for stratification).
 # The %grp macro binary indicators stra_1 ... stra_k are created when
 # create_binary_strata = TRUE (the default).
-# \donttest{
 dta <- sample_ps_data_count(n = 300, seed = 42)
 
 # Poisson fallback (no MASS dependency)
@@ -256,5 +255,4 @@ if (requireNamespace("MASS", quietly = TRUE)) {
 #>   Strata      : 10 clusters (cluster)
 #>   Method      : balancing-negbin
 #>   Tables      : strata_counts, estimates, covariance, by_imputation, fit_status 
-# }
 ```

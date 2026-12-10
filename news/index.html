@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">hvtiRpropensity</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,12 @@
       <small>Source: <a href="https://github.com/ehrlinger/hvtiRpropensity/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.0.0" id="hvtirpropensity-100">hvtiRpropensity 1.0.0<a class="anchor" aria-label="anchor" href="#hvtirpropensity-100"></a></h2>
+<ul><li>hvtiRpropensity 1.0.0 is the first release whose API is stable: the propensity matching and weighting pipeline the hvtiRtemplates jobs run (<code><a href="../reference/ps_logistic.html">ps_logistic()</a></code>, <code><a href="../reference/ps_forest.html">ps_forest()</a></code>, <code><a href="../reference/ps_match.html">ps_match()</a></code>, <code><a href="../reference/ps_weight.html">ps_weight()</a></code>, the balance statistics and the four sensitivity methods) is complete, and from here a change to an exported function’s arguments or to the <code>ps_data</code> structure is a breaking change.</li>
+<li>The examples of <code><a href="../reference/bs_count.html">bs_count()</a></code>, <code><a href="../reference/ps_logistic.html">ps_logistic()</a></code>, <code><a href="../reference/ps_ordinal.html">ps_ordinal()</a></code>, <code><a href="../reference/ps_nominal.html">ps_nominal()</a></code> and <code><a href="../reference/ps_forest.html">ps_forest()</a></code> are no longer wrapped in <code>\donttest{}</code>. Each runs in well under five seconds, so <code>R CMD check</code> now runs them.</li>
+<li>The test of an extreme but valid predictor value no longer lets <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>’s expected “fitted probabilities numerically 0 or 1” warning through, so the suite reports no warnings.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.8" id="hvtirpropensity-028">hvtiRpropensity 0.2.8<a class="anchor" aria-label="anchor" href="#hvtirpropensity-028"></a></h2>
 <ul><li>

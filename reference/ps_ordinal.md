@@ -161,7 +161,6 @@ partially observed covariates: how should multiple imputation be used?
 #   PROC LOGISTIC (cumulative logit, default for ordinal response)
 #   followed by decomposition of cumulative to marginal probabilities
 #   and rank-based quintile / decile assignment.
-# \donttest{
 if (requireNamespace("MASS", quietly = TRUE)) {
   dta <- sample_ps_data_ordinal(n = 300, seed = 42)
   obj <- ps_ordinal(
@@ -187,5 +186,4 @@ if (requireNamespace("MASS", quietly = TRUE)) {
 #> 
 #>   1   2   3   4   5 
 #> 180 180 180 180 180 
-# }
 ```
