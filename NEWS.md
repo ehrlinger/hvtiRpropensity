@@ -8,6 +8,9 @@
 * The examples of `bs_count()`, `ps_logistic()`, `ps_ordinal()`, `ps_nominal()`
   and `ps_forest()` are no longer wrapped in `\donttest{}`. Each runs in well
   under five seconds, so `R CMD check` now runs them.
+* The test of an extreme but valid predictor value no longer lets `glm()`'s
+  expected "fitted probabilities numerically 0 or 1" warning through, so the
+  suite reports no warnings.
 
 # hvtiRpropensity 0.2.8
 
