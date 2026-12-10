@@ -1,3 +1,14 @@
+# hvtiRpropensity 1.0.0
+
+* hvtiRpropensity 1.0.0 is the first release whose API is stable: the propensity
+  matching and weighting pipeline the hvtiRtemplates jobs run (`ps_logistic()`,
+  `ps_forest()`, `ps_match()`, `ps_weight()`, the balance statistics and the
+  four sensitivity methods) is complete, and from here a change to an exported
+  function's arguments or to the `ps_data` structure is a breaking change.
+* The examples of `bs_count()`, `ps_logistic()`, `ps_ordinal()`, `ps_nominal()`
+  and `ps_forest()` are no longer wrapped in `\donttest{}`. Each runs in well
+  under five seconds, so `R CMD check` now runs them.
+
 # hvtiRpropensity 0.2.8
 
 * `ps_weight()` takes two more estimands. `"ATM"` gives the Li-Greene matching
