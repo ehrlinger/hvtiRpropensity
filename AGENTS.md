@@ -91,6 +91,11 @@ to lower the bar.
 - **Roxygen markdown is ENABLED** (`Roxygen: list(markdown = TRUE)`).
   ⚠️ `hvtiRutilities` and `hvtiRtemplates` have no such field and need Rd markup instead.
 - **`testthat` edition 3.** `VignetteBuilder` is **quarto**.
+- **A file this package copies into a study for the analyst to edit carries a stamp:** the
+  package, its version and the sha256 of the text copied, as `hvtiRtemplates`' jobs do (`<!--
+  hvtiRtemplates: <template> <version> sha256:<hash> -->`). Keep every text the package has
+  shipped, so an upgrade can find the base an analyst started from. Code called at render time
+  needs no stamp: `renv.lock` and the run record keep the installed commit.
 
 ## Gotchas
 
