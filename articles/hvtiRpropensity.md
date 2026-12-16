@@ -1202,8 +1202,8 @@ sessionInfo()
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6            xfun_0.63               ggplot2_4.0.5          
-#>  [4] hvtiPlotR_2.8.28        htmlwidgets_1.6.4       visNetwork_2.1.4       
-#>  [7] lattice_0.23-1          vctrs_0.7.3             tools_4.6.2            
+#>  [4] hvtiPlotR_2.8.29        htmlwidgets_1.6.4       visNetwork_2.1.4       
+#>  [7] lattice_0.23-1          vctrs_0.7.4             tools_4.6.2            
 #> [10] generics_0.1.4          parallel_4.6.2          tibble_3.3.1           
 #> [13] pkgconfig_2.0.3         Matrix_1.7-6            RColorBrewer_1.1-3     
 #> [16] S7_1.0.1                rvg_0.4.2               randomForestSRC_3.10.0 
@@ -1214,7 +1214,7 @@ sessionInfo()
 #> [31] tidyr_1.3.2             MASS_7.3-66             openssl_3.0.0          
 #> [34] fontBitstreamVera_0.1.1 tidyselect_1.2.1        zip_3.0.2              
 #> [37] digest_0.6.39           stringi_1.8.9           dplyr_1.2.1            
-#> [40] purrr_1.2.2             labeling_0.4.3          splines_4.6.2          
+#> [40] purrr_1.3.0             labeling_0.4.3          splines_4.6.2          
 #> [43] fastmap_1.2.0           grid_4.6.2              cli_3.6.6              
 #> [46] magrittr_2.0.5          DiagrammeR_1.0.12       patchwork_1.3.2        
 #> [49] survival_3.8-12         withr_3.0.3             gdtools_0.6.0          
@@ -1223,5 +1223,5 @@ sessionInfo()
 #> [58] askpass_1.2.1           ragg_1.6.0              ggalluvial_0.12.6      
 #> [61] evaluate_1.0.5          knitr_1.52              rlang_1.3.0            
 #> [64] Rcpp_1.1.2              glue_1.8.1              xml2_1.6.0             
-#> [67] jsonlite_2.0.0          R6_2.6.1                systemfonts_1.3.5
+#> [67] jsonlite_2.0.0          R6_2.6.1                systemfonts_1.3.6
 ```
